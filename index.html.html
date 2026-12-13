@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CNC 선반 가공 조건 & 안전 점검표</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-light: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --safe: #10b981;
+      --safe-bg: rgba(16, 185, 129, 0.16);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", sans-serif;
+      line-height: 1.45;
+      padding-bottom: 48px;
+    }
+
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+
+    /* 상단 고정 상태 바 */
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+    }
+
+    .header-inner {
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .app-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .app-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .status-pill {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .status-pill.locked {
+      background: var(--danger-bg);
+      color: #fca5a5;
+      border: 1px solid var(--danger);
+    }
+
+    .status-pill.ready {
+      background: var(--safe-bg);
+      color: #6ee7b7;
+      border: 1px solid var(--safe);
+    }
+
+    .summary-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      gap: 6px;
+    }
+
+    .summary-strip strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    /* 3단 탭 네비게이션 (장갑 터치 대응 큰 버튼) */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      color: var(--muted);
+      min-height: 54px;
+      padding: 10px 6px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
+    }
+
+    .tab-badge {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.28);
+      font-weight: 700;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* 공통 카드 */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0 0 14px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+    }
+
+    /* 양방향 계산 모드 전환 버튼 */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--bg);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .mode-btn {
+      min-height: 50px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 8px;
+      transition: 0.15s;
+      line-height: 1.3;
+    }
+
+    .mode-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* 재질 / 공구 선택 버튼 그리드 (장갑 착용 터치 대응 큰 버튼) */
+    .btn-grid-2,
+    .btn-grid-mat {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .select-chip {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      min-height: 62px;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: 0.15s;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .select-chip small {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+      margin-top: 3px;
+    }
+
+    .select-chip.active {
+      border-color: var(--primary);
+      background: rgba(59, 130, 246, 0.22);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+
+    /* 숫자 입력 & +/- 스텝퍼 버튼 */
+    .stepper-group {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .step-btn {
+      min-width: 54px;
+      min-height: 54px;
+      background: var(--card-light);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .step-btn:active {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .input-row {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 4px 12px;
+      min-height: 54px;
+    }
+
+    .input-row:focus-within {
+      border-color: var(--primary);
+    }
+
+    .input-row input[type="number"],
+    .input-row input[type="text"] {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 22px;
+      font-weight: 800;
+      padding: 6px 0;
+      outline: none;
+      min-width: 0;
+    }
+
+    .input-row input[type="text"] {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .unit-tag {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-left: 8px;
+      white-space: nowrap;
+    }
+
+    /* 슬라이더 영역 */
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .rec-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: #6ee7b7;
+      background: var(--safe-bg);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 12px;
+      border-radius: 6px;
+      background: var(--bg);
+      outline: none;
+      margin: 10px 0;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .range-marks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* 결과 디스플레이 */
+    .result-box {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .result-box.overspeed {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .result-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .result-number {
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      margin: 4px 0;
+      color: #fff;
+    }
+
+    .result-number span.unit {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .gcode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .gcode-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: left;
+    }
+
+    .gcode-item code {
+      display: block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px;
+      font-weight: 800;
+      color: #38bdf8;
+      margin-bottom: 3px;
+    }
+
+    .gcode-item span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* 경고 / 팁 배너 */
+    .alert-box {
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 13px;
+      margin-top: 10px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .alert-box.danger {
+      background: var(--danger-bg);
+      border: 1.5px solid var(--danger);
+      color: #fecaca;
+    }
+
+    .alert-box.warn {
+      background: var(--warn-bg);
+      border: 1.5px solid var(--warn);
+      color: #fde68a;
+    }
+
+    .alert-box.safe {
+      background: var(--safe-bg);
+      border: 1.5px solid var(--safe);
+      color: #a7f3d0;
+    }
+
+    .alert-icon {
+      font-size: 18px;
+      line-height: 1.2;
+    }
+
+    /* 진행률 바 (Progress Bar) */
+    .progress-wrap {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: var(--card-light);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+
+    .progress-fill.complete {
+      background: var(--safe);
+    }
+
+    /* 체크리스트 스타일 (장갑 터치 대응 초대형 카드 & 체크박스) */
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      min-height: 76px;
+      padding: 18px 16px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: 0.15s;
+      user-select: none;
+    }
+
+    .check-item:active {
+      transform: scale(0.99);
+    }
+
+    .check-item.checked {
+      border-color: var(--safe);
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .check-box-ui {
+      width: 34px;
+      height: 34px;
+      min-width: 34px;
+      border-radius: 10px;
+      border: 2.5px solid var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+      font-weight: 900;
+      font-size: 20px;
+      color: transparent;
+    }
+
+    .check-item.checked .check-box-ui {
+      background: var(--safe);
+      border-color: var(--safe);
+      color: #06281e;
+    }
+
+    /* 빨간색 핵심 필수 항목 강조 스타일 */
+    .check-item.critical {
+      border: 2px solid var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .check-item.critical .check-box-ui {
+      border-color: #fca5a5;
+    }
+
+    .check-item.critical.checked {
+      border-color: var(--safe);
+      background: rgba(16, 185, 129, 0.14);
+    }
+
+    .critical-badge {
+      display: inline-block;
+      background: var(--danger);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    .critical-tip-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: rgba(15, 23, 42, 0.75);
+      border-left: 3px solid #ef4444;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fecaca;
+      line-height: 1.45;
+    }
+
+    .check-content-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    }
+
+    @media (min-width: 440px) {
+      .check-item.critical .check-content-row {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .check-item.critical .check-main-info {
+        flex: 1.2;
+      }
+      .check-item.critical .critical-tip-box {
+        flex: 1;
+        margin-top: 0;
+      }
+    }
+
+    .check-text {
+      width: 100%;
+    }
+
+    .check-text strong {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 3px;
+    }
+
+    .check-text span {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* 칩 제거 타이머 카드 */
+    .chip-timer-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--card-light);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 12px;
+    }
+
+    .btn-small {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      min-height: 54px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-small.secondary {
+      background: var(--border);
+    }
+
+    .btn-reset-checks {
+      background: var(--card-light);
+      border: 1.5px solid var(--border);
+      color: #e2e8f0;
+      border-radius: 10px;
+      min-height: 44px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* 보고용 요약 복사 박스 */
+    .report-preview {
+      width: 100%;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      padding: 14px;
+      resize: none;
+      height: 120px;
+      margin-bottom: 12px;
+    }
+
+    .btn-full {
+      width: 100%;
+      min-height: 64px;
+      padding: 16px;
+      border-radius: 14px;
+      border: none;
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+      transition: 0.15s;
+    }
+
+    .btn-full:active {
+      transform: scale(0.99);
+    }
+
+    .btn-full.copied {
+      background: var(--safe);
+      color: #052e16;
+    }
+
+    .formula-note {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    /* 커스텀 알림 모달 (alert 대체) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--card);
+      border: 1.5px solid var(--warn);
+      border-radius: 16px;
+      max-width: 420px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 20px 35px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #fde68a;
+      margin: 0 0 10px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-body {
+      font-size: 14px;
+      color: var(--text);
+      margin-bottom: 18px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 상단 고정 상태 바 -->
+  <header class="sticky-header">
+    <div class="header-inner">
+      <div class="app-title-row">
+        <div class="app-title">CNC 선반 조건 & 안전 점검</div>
+        <div id="globalStatusPill" class="status-pill locked">🔒 작업 전 점검 필요</div>
+      </div>
+      <div class="summary-strip">
+        <span><strong id="topMatTool">일반강 · 초경</strong></span>
+        <span><strong id="topDia">Ø50mm</strong></span>
+        <span><strong id="topVcRpm">200m/min · 1,273rpm</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 3단 탭 -->
+    <nav class="tabs">
+      <button type="button" class="tab-btn active" data-tab="calc" onclick="switchTab('calc')">
+        <span>① 조건 계산</span>
+        <span class="tab-badge" id="calcModeBadge">회전수 계산</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="pre" onclick="switchTab('pre')">
+        <span>② 작업 전</span>
+        <span id="preCountBadge" class="tab-badge">0/8 (0%)</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="post" onclick="switchTab('post')">
+        <span>③ 작업 후</span>
+        <span id="postCountBadge" class="tab-badge">0/5 (0%)</span>
+      </button>
+    </nav>
+
+    <!-- 탭 1: 절삭조건 계산기 -->
+    <section id="tab-calc" class="tab-panel active">
+      <div class="card">
+        <h2 class="card-title">1. 계산 모드 및 공작물·공구 선택</h2>
+
+        <!-- 양방향 계산 모드 선택 -->
+        <div class="mode-switch">
+          <button type="button" class="mode-btn active" id="mode-to-rpm" onclick="setCalcMode('toRpm')">
+            절삭속도 → 회전수(N)<br /><small style="font-weight:500; opacity:0.85;">N = 1000V ÷ (πD)</small>
+          </button>
+          <button type="button" class="mode-btn" id="mode-to-vc" onclick="setCalcMode('toVc')">
+            회전수 → 절삭속도(V)<br /><small style="font-weight:500; opacity:0.85;">V = (πDN) ÷ 1000</small>
+          </button>
+        </div>
+
+        <span class="label">공작물 재질 선택</span>
+        <div class="btn-grid-mat" id="materialGroup">
+          <button type="button" class="select-chip active" data-mat="carbon_low" onclick="selectMaterial('carbon_low')">
+            일반강 / 저탄소강
+            <small>SM20C 등 (P그룹)</small>
+          </button>
+          <button type="button" class="select-chip" data-mat="alloy_steel" onclick="selectMaterial('alloy_steel')">
+            구조용·합금강
+            <small>SM45C, SCM (P그룹)</small>
+          </button>
+          <button type="button" class="select-chip" data-mat="stainless" onclick="selectMaterial('stainless')">
+            스테인리스강
+            <small>SUS304 등 (M그룹)</small>
+          </button>
+          <button type="button" class="select-chip" data-mat="cast_iron" onclick="selectMaterial('cast_iron')">
+            회주철
+            <small>GC200 등 (K그룹)</small>
+          </button>
+          <button type="button" class="select-chip" data-mat="aluminum" onclick="selectMaterial('aluminum')">
+            알루미늄·비철금속
+            <small>AL6061 등 (N그룹)</small>
+          </button>
+        </div>
+
+        <span class="label">공구 종류 선택</span>
+        <div class="btn-grid-2">
+          <button type="button" class="select-chip active" id="tool-carbide" onclick="selectTool('carbide')">
+            초경 인서트 (Carbide)
+            <small>CNC 기본 · 고속/내열</small>
+          </button>
+          <button type="button" class="select-chip" id="tool-hss" onclick="selectTool('hss')">
+            고속도강 (HSS)
+            <small>저속 가공 · 열 주의</small>
+          </button>
+        </div>
+
+        <!-- 공작물 지름 입력 -->
+        <label class="label" for="diameterInput">공작물 지름 D (외경 mm)</label>
+        <div class="stepper-group">
+          <button type="button" class="step-btn" onclick="stepInput('diameterInput', -5)">-5</button>
+          <div class="input-row">
+            <input type="number" id="diameterInput" value="50" min="1" max="2000" step="1" oninput="updateCalculation()" />
+            <span class="unit-tag">mm (Ø)</span>
+          </div>
+          <button type="button" class="step-btn" onclick="stepInput('diameterInput', 5)">+5</button>
+        </div>
+
+        <!-- 모드 A: 절삭속도 V 입력 (직접 수정 + 슬라이더) -->
+        <div id="vcInputSection">
+          <div class="slider-header">
+            <label class="label" for="vcInput" style="margin:0;">절삭속도 V (직접 수정 가능)</label>
+            <span class="rec-badge" id="recRangeLabel">권장: 150 ~ 250 m/min</span>
+          </div>
+          <div class="stepper-group" style="margin-bottom:6px;">
+            <button type="button" class="step-btn" onclick="stepInput('vcInput', -10)">-10</button>
+            <div class="input-row">
+              <input type="number" id="vcInput" value="200" min="1" max="2000" step="1" oninput="onVcInputChange()" />
+              <span class="unit-tag">m/min</span>
+            </div>
+            <button type="button" class="step-btn" onclick="stepInput('vcInput', 10)">+10</button>
+          </div>
+          <input type="range" id="vcSlider" min="10" max="320" value="200" oninput="onSliderChange()" />
+          <div class="range-marks">
+            <span id="minMark">최소 10</span>
+            <span>슬라이더 또는 숫자칸 직접 입력</span>
+            <span id="maxMark">최대 320</span>
+          </div>
+        </div>
+
+        <!-- 모드 B: 주축 회전수 N 입력 (역계산 모드) -->
+        <div id="rpmInputSection" style="display:none;">
+          <div class="slider-header">
+            <label class="label" for="rpmInput" style="margin:0;">주축 회전수 N 입력</label>
+            <span class="rec-badge" id="recRpmBadge">권장: 955 ~ 1,592 rpm</span>
+          </div>
+          <div class="stepper-group">
+            <button type="button" class="step-btn" onclick="stepInput('rpmInput', -100)">-100</button>
+            <div class="input-row">
+              <input type="number" id="rpmInput" value="1273" min="1" max="10000" step="10" oninput="updateCalculation()" />
+              <span class="unit-tag">rpm</span>
+            </div>
+            <button type="button" class="step-btn" onclick="stepInput('rpmInput', 100)">+100</button>
+          </div>
+        </div>
+
+        <!-- G50 최고 회전수 제한 직접 입력 (기계·척 사양 기준) -->
+        <div class="slider-header" style="margin-top: 6px;">
+          <label class="label" for="g50Input" style="margin:0;">최고 회전수 제한 G50 (기계·척 사양 직접 입력)</label>
+          <span class="rec-badge" style="color:#93c5fd; background:rgba(59,130,246,0.16);">G96 필수 설정</span>
+        </div>
+        <div class="stepper-group" style="margin-bottom: 4px;">
+          <button type="button" class="step-btn" onclick="stepInput('g50Input', -100)">-100</button>
+          <div class="input-row">
+            <input type="number" id="g50Input" value="2000" min="100" max="10000" step="100" oninput="updateCalculation()" />
+            <span class="unit-tag">rpm (G50)</span>
+          </div>
+          <button type="button" class="step-btn" onclick="stepInput('g50Input', 100)">+100</button>
+        </div>
+      </div>
+
+      <!-- 계산 결과 카드 -->
+      <div class="card">
+        <h2 class="card-title">2. 계산 결과 및 CNC 입력값</h2>
+
+        <div id="resultBox" class="result-box">
+          <div class="result-label" id="primaryResultLabel">계산된 주축 회전수 (N)</div>
+          <div class="result-number">
+            <span id="primaryResultValue">1,273</span>
+            <span class="unit" id="primaryResultUnit">rpm</span>
+          </div>
+          <div class="result-label" id="subResultText">권장 회전수 구간: 955 ~ 1,592 rpm</div>
+
+          <div class="gcode-grid">
+            <div class="gcode-item">
+              <code id="g96Code">G50 S2000; G96 S200 M03;</code>
+              <span>주속일정제어 (외경·단면 가공용)</span>
+            </div>
+            <div class="gcode-item">
+              <code id="g97Code">G97 S1273 M03;</code>
+              <span>회전수일정제어 (드릴·나사 가공용)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 과속 경고 배너 -->
+        <div id="overspeedAlert" class="alert-box danger" style="display:none;">
+          <div class="alert-icon">🚨</div>
+          <div>
+            <strong>권장 절삭속도 초과! (<span id="warnVcText"></span> m/min)</strong><br />
+            속도를 올리면 빨리 끝날 것 같지만 불량(표면 거칠기, 공구 마모)이 늘어 재작업이 생긴다. 권장 범위 안으로 낮추세요.
+          </div>
+        </div>
+
+        <!-- 재질별 가공 팁 -->
+        <div id="materialTipBox" class="alert-box warn">
+          <div class="alert-icon">💡</div>
+          <div id="materialTipText">일반강: 칩이 길게 말릴 수 있으니 칩 브레이커 상태와 칩 쌓임을 수시로 확인하세요.</div>
+        </div>
+
+        <div class="formula-note" id="formulaDisplay">
+          계산식: N = (1000 × V) ÷ (π × D) · π = 3.1416
+        </div>
+      </div>
+    </section>
+
+    <!-- 탭 2: 작업 전 안전·셋업 점검표 -->
+    <section id="tab-pre" class="tab-panel">
+      <div class="card">
+        <h2 class="card-title">
+          <span>작업 전 필수 안전·셋업 점검</span>
+          <button type="button" class="btn-reset-checks" onclick="resetChecks('pre')">초기화</button>
+        </h2>
+
+        <!-- 상단 작업 시작 불가 / 가능 경고 배너 -->
+        <div id="preStatusBanner" class="alert-box danger" style="margin-top:0; margin-bottom:14px;">
+          <div class="alert-icon">🛑</div>
+          <div>
+            <strong>작업 시작 불가 (핵심 필수 항목 미체크)</strong><br />
+            빨간색 핵심 필수 항목을 포함해 모든 항목을 확인해야 작업이 가능합니다.
+          </div>
+        </div>
+
+        <!-- 작업 전 진행률 바 -->
+        <div class="progress-wrap">
+          <div class="progress-header">
+            <span>작업 전 점검 진행률</span>
+            <span id="preProgressText">0 / 8 완료 (0%)</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="preProgressBar"></div>
+          </div>
+        </div>
+
+        <div id="preChecklistContainer"></div>
+      </div>
+
+      <!-- 작업 전/후 사이: 작업 중 주의 카드 -->
+      <div class="card" style="border-color: var(--warn);">
+        <h2 class="card-title" style="color: #fde68a;">
+          <span>⚠️ 작업 중 주의 (가공 진행 시 수시 확인)</span>
+        </h2>
+
+        <div class="alert-box warn" style="margin-top:0; margin-bottom:10px;">
+          <div class="alert-icon">🌀</div>
+          <div>
+            <strong>칩(Chip) 말림 방지:</strong> 칩이 쌓이면 공작물·공구에 말려 들어가니 수시로 주축을 정지한 후 칩을 제거하세요.
+          </div>
+        </div>
+
+        <div class="alert-box warn" style="margin-top:0; margin-bottom:10px;">
+          <div class="alert-icon">🪝</div>
+          <div>
+            <strong>전용 도구 사용:</strong> 맨손이나 면장갑 대신 반드시 <strong>칩 제거 도구(칩 후크·브러시)</strong>를 사용하세요.
+          </div>
+        </div>
+
+        <div class="alert-box danger" style="margin-top:0; margin-bottom:12px;">
+          <div class="alert-icon">🚨</div>
+          <div>
+            <strong>이상 징후 즉시 정지:</strong> 가공 중 평소와 다른 소리·진동이 나면 즉시 비상정지 또는 피드 홀드·주축 정지를 누르세요.
+          </div>
+        </div>
+
+        <!-- 가공 중 칩 제거 리마인드 & 타이머 -->
+        <div class="chip-timer-bar" style="margin-top:0;">
+          <div>
+            <strong style="font-size:14px; display:block;">🧹 가공 중 칩(Chip) 제거 리마인더</strong>
+            <span id="chipTimerText" style="font-size:12px; color:var(--muted);">10분 간격 칩 정리 알림 대기 중</span>
+          </div>
+          <button type="button" id="chipTimerBtn" class="btn-small" onclick="toggleChipTimer()">타이머 시작</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 탭 3: 작업 후 정리 & 보고용 복사 -->
+    <section id="tab-post" class="tab-panel">
+      <div class="card">
+        <h2 class="card-title">
+          <span>작업 후 마무리 점검</span>
+          <button type="button" class="btn-reset-checks" onclick="resetChecks('post')">초기화</button>
+        </h2>
+
+        <!-- 작업 후 진행률 바 -->
+        <div class="progress-wrap">
+          <div class="progress-header">
+            <span>작업 후 점검 진행률</span>
+            <span id="postProgressText">0 / 5 완료 (0%)</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="postProgressBar"></div>
+          </div>
+        </div>
+
+        <div id="postChecklistContainer"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">📋 실습일지·보고용 요약 복사</h2>
+        <label class="label" for="workerNameInput">작업자 / 학번 (선택 입력)</label>
+        <div class="input-row" style="margin-bottom:12px;">
+          <input type="text" id="workerNameInput" placeholder="예: 기계시스템과 홍길동" oninput="updateReportText()" />
+        </div>
+
+        <label class="label" for="remarkInput">특이사항 (직접 입력)</label>
+        <div class="input-row" style="margin-bottom:14px;">
+          <input type="text" id="remarkInput" placeholder="예: 칩 말림 수시 제거, 표면 양호" oninput="updateReportText()" />
+        </div>
+
+        <textarea id="reportPreview" class="report-preview" readonly></textarea>
+        <button type="button" id="copyBtn" class="btn-full" onclick="copyReport()">복사</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 커스텀 경고 알림 모달 -->
+  <div id="chipAlertModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 class="modal-title">⚠️ 칩 제거 확인 시간</h3>
+      <div class="modal-body">
+        칩이 공작물·공구에 말리기 전에 <strong>주축을 완전히 정지</strong>시킨 뒤 <strong>칩 후크·브러시</strong>로 칩을 제거하세요!<br />
+        <span style="color:#fca5a5; font-size:13px;">(※ 맨손 및 면장갑 착용 작업 절대 금지)</span>
+      </div>
+      <button type="button" class="btn-full" onclick="closeChipModal()">확인 (타이머 재시작)</button>
+    </div>
+  </div>
+
+  <script>
+    // 1. 재질별 권장 절삭속도 데이터 (m/min)
+    const MATERIAL_DATA = {
+      carbon_low: {
+        name: "일반강/저탄소강",
+        hss: { min: 20, max: 35, def: 28 },
+        carbide: { min: 150, max: 250, def: 200 },
+        tip: "일반강: 연속 칩이 길게 감길 수 있으므로 칩 쌓임을 수시로 확인하세요."
+      },
+      alloy_steel: {
+        name: "구조용·합금강",
+        hss: { min: 15, max: 25, def: 20 },
+        carbide: { min: 100, max: 200, def: 150 },
+        tip: "합금강: 절삭 부하가 크므로 공구 돌출 길이를 짧게 세팅하고 과속을 피하세요."
+      },
+      stainless: {
+        name: "스테인리스강",
+        hss: { min: 10, max: 18, def: 14 },
+        carbide: { min: 80, max: 160, def: 120 },
+        tip: "스테인리스강: 가공경화성이 높아 열이 쉽게 쌓입니다. 저속·안정적 이송과 절삭유 공급이 중요합니다."
+      },
+      cast_iron: {
+        name: "회주철",
+        hss: { min: 18, max: 28, def: 23 },
+        carbide: { min: 100, max: 180, def: 140 },
+        tip: "회주철: 분진 형태의 짧은 칩이 비산하므로 방진·보호구 및 도어 닫힘을 꼭 확인하세요."
+      },
+      aluminum: {
+        name: "알루미늄·비철금속",
+        hss: { min: 150, max: 250, def: 200 },
+        carbide: { min: 300, max: 800, def: 450 },
+        tip: "알루미늄: 고속 가공이 가능하지만 최고 회전수 제한(G50)을 반드시 설정하고 긴 칩 말림에 주의하세요."
+      }
+    };
+
+    // 2. 점검표 항목 정의
+    const PRE_CHECKS = [
+      {
+        id: "pre_crit1",
+        critical: true,
+        title: "바이트 장착·고정 확인",
+        desc: "공구대(터렛)에 실제 가공할 바이트와 인서트가 단단히 체결되었는지 확인",
+        tip: "⚠️ 프로그램만 보고 공구 장착을 놓치기 쉽다. 시작 버튼 전에 공구대를 눈으로 직접 확인"
+      },
+      {
+        id: "pre_crit2",
+        critical: true,
+        title: "프로그램 공구번호(T)와 실제 공구대 위치 일치 확인",
+        desc: "G코드의 T0101 등 공구번호와 실제 공구대 번호·오프셋 위치가 일치하는지 대조",
+        tip: "⚠️ 프로그램만 보고 공구 장착을 놓치기 쉽다. 시작 버튼 전에 공구대를 눈으로 직접 확인"
+      },
+      { id: "pre1", title: "복장 단정 & 면장갑 미착용", desc: "소매 단추 고정, 회전체 말림 방지를 위해 면장갑 절대 착용 금지" },
+      { id: "pre2", title: "주축대·터렛 위 수공구/척 키 제거", desc: "가동 시 수공구 낙하로 인한 튕김(비래) 사고 예방" },
+      { id: "pre3", title: "안전 도어 및 칩·냉각유 비산방지 확인", desc: "가공 중 칩·절삭유 비산 차단 상태 점검" },
+      { id: "pre4", title: "공작물 척 고정 및 긴 공작물 심압대·방진구 지지", desc: "원심력에 의한 공작물 휘어짐·진동·이탈 방지" },
+      { id: "pre5", title: "USB G코드 프로그램 및 공구 오프셋·원점 확인", desc: "G96/G97 S값 및 G50 최고 회전수 제한 확인 완료" },
+      { id: "pre6", title: "수동 핸들(MPG) 배율·방향 초기화 확인", desc: "자동 사이클 시작 전 핸들 오조작 및 충돌 위험 점검" }
+    ];
+
+    const POST_CHECKS = [
+      { id: "post1", title: "주축 완전 정지 후 칩 후크·브러시로 칩 제거", desc: "맨손·면장갑 사용 금지, 베드 및 칩 팬 정리" },
+      { id: "post2", title: "수공구 지정 보관함 원위치 정리", desc: "주축대 위 방치 금지 — 다음 작업자 재가공 시 사고 예방" },
+      { id: "post3", title: "가공물 분리 및 버니어캘리퍼스·마이크로미터 치수 확인", desc: "도면 공차 내 가공 여부 최종 측정" },
+      { id: "post4", title: "USB 메모리 제거 및 프로그램·원점 정리", desc: "개인 USB 회수 및 장비 상태 초기화" },
+      { id: "post5", title: "절삭유 밸브 및 설비 전원 안전 차단", desc: "실습실 종료 수칙에 따라 전원 OFF 확인" }
+    ];
+
+    // 상태 변수
+    let calcMode = "toRpm"; // 'toRpm' (V -> N) 또는 'toVc' (N -> V)
+    let currentMat = "carbon_low";
+    let currentTool = "carbide";
+    let preState = {};
+    let postState = {};
+    let settingChangedAlert = false;
+    let chipInterval = null;
+    let chipSecondsLeft = 600; // 10분
+
+    // 초기화
+    function init() {
+      renderChecklists();
+      selectMaterial("carbon_low", true);
+      updateCheckStatus();
+      updateReportText();
+    }
+
+    function renderChecklists() {
+      const preContainer = document.getElementById("preChecklistContainer");
+      if (preContainer) {
+        preContainer.innerHTML = PRE_CHECKS.map(item => {
+          const criticalClass = item.critical ? " critical" : "";
+          const badgeHtml = item.critical ? `<span class="critical-badge">핵심 필수</span>` : "";
+          const tipHtml = item.tip ? `<div class="critical-tip-box">${item.tip}</div>` : "";
+          return `
+            <div class="check-item${criticalClass}" id="item-${item.id}" onclick="toggleCheck('pre', '${item.id}')">
+              <div class="check-box-ui">✓</div>
+              <div class="check-content-row">
+                <div class="check-text check-main-info">
+                  <strong>${badgeHtml}${item.title}</strong>
+                  <span>${item.desc}</span>
+                </div>
+                ${tipHtml}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const postContainer = document.getElementById("postChecklistContainer");
+      if (postContainer) {
+        postContainer.innerHTML = POST_CHECKS.map(item => `
+          <div class="check-item" id="item-${item.id}" onclick="toggleCheck('post', '${item.id}')">
+            <div class="check-box-ui">✓</div>
+            <div class="check-text">
+              <strong>${item.title}</strong>
+              <span>${item.desc}</span>
+            </div>
+          </div>
+        `).join("");
+      }
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".tab-panel").forEach(panel => {
+        panel.classList.toggle("active", panel.id === "tab-" + tabName);
+      });
+      if (tabName === "post") updateReportText();
+    }
+
+    function setCalcMode(mode) {
+      calcMode = mode;
+      document.getElementById("mode-to-rpm").classList.toggle("active", mode === "toRpm");
+      document.getElementById("mode-to-vc").classList.toggle("active", mode === "toVc");
+      document.getElementById("vcInputSection").style.display = mode === "toRpm" ? "block" : "none";
+      document.getElementById("rpmInputSection").style.display = mode === "toVc" ? "block" : "none";
+      document.getElementById("calcModeBadge").textContent = mode === "toRpm" ? "회전수 계산" : "절삭속도 계산";
+      updateCalculation();
+    }
+
+    function selectMaterial(matKey, isInitial = false) {
+      const changed = !isInitial && currentMat !== matKey;
+      currentMat = matKey;
+      document.querySelectorAll("#materialGroup .select-chip").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mat === matKey);
+      });
+      if (changed) {
+        invalidateToolSettingChecks();
+      }
+      applyRecommendedSpeed();
+      updateCalculation();
+    }
+
+    function selectTool(toolKey) {
+      const changed = currentTool !== toolKey;
+      currentTool = toolKey;
+      document.getElementById("tool-carbide").classList.toggle("active", toolKey === "carbide");
+      document.getElementById("tool-hss").classList.toggle("active", toolKey === "hss");
+      if (changed) {
+        invalidateToolSettingChecks();
+      }
+      applyRecommendedSpeed();
+      updateCalculation();
+    }
+
+    // 재질 또는 공구 변경 시 공구·세팅 관련 점검 항목 자동 해제 및 재확인 알림 활성화
+    function invalidateToolSettingChecks() {
+      const settingCheckIds = ["pre_crit1", "pre_crit2", "pre4", "pre5"];
+      let hadCheckedItems = false;
+
+      settingCheckIds.forEach(id => {
+        if (preState[id]) {
+          hadCheckedItems = true;
+          preState[id] = false;
+        }
+        const el = document.getElementById("item-" + id);
+        if (el) el.classList.remove("checked");
+      });
+
+      if (hadCheckedItems) {
+        settingChangedAlert = true;
+      }
+      updateCheckStatus();
+    }
+
+    // 공작물 재질·공구 선택 시 권장 절삭속도 자동 입력
+    function applyRecommendedSpeed() {
+      const range = MATERIAL_DATA[currentMat][currentTool];
+      const slider = document.getElementById("vcSlider");
+      const sliderMin = Math.max(5, Math.floor(range.min * 0.6));
+      const sliderMax = Math.max(range.def + 50, Math.ceil(range.max * 1.3));
+
+      slider.min = sliderMin;
+      slider.max = sliderMax;
+      slider.value = range.def;
+      document.getElementById("vcInput").value = range.def;
+
+      document.getElementById("minMark").textContent = `최소 ${sliderMin}`;
+      document.getElementById("maxMark").textContent = `최대 ${sliderMax}`;
+      document.getElementById("recRangeLabel").textContent = `권장: ${range.min} ~ ${range.max} m/min`;
+      document.getElementById("materialTipText").textContent = MATERIAL_DATA[currentMat].tip;
+    }
+
+    function getValidDiameter() {
+      const diaVal = parseFloat(document.getElementById("diameterInput").value);
+      return (!diaVal || diaVal <= 0) ? 1 : diaVal;
+    }
+
+    function stepInput(inputId, delta) {
+      const input = document.getElementById(inputId);
+      const minVal = parseFloat(input.min) || 1;
+      const currentVal = parseFloat(input.value) || 0;
+      const nextVal = Math.max(minVal, currentVal + delta);
+      input.value = nextVal;
+
+      if (inputId === "vcInput") {
+        onVcInputChange();
+      } else {
+        updateCalculation();
+      }
+    }
+
+    function onVcInputChange() {
+      const vcVal = Math.max(1, parseFloat(document.getElementById("vcInput").value) || 0);
+      const slider = document.getElementById("vcSlider");
+      if (vcVal > parseFloat(slider.max)) {
+        slider.max = Math.ceil(vcVal * 1.2);
+        document.getElementById("maxMark").textContent = `최대 ${slider.max}`;
+      }
+      slider.value = vcVal;
+      updateCalculation();
+    }
+
+    function onSliderChange() {
+      document.getElementById("vcInput").value = document.getElementById("vcSlider").value;
+      updateCalculation();
+    }
+
+    function updateCalculation() {
+      const dm = getValidDiameter();
+      const range = MATERIAL_DATA[currentMat][currentTool];
+      const g50Limit = Math.max(1, Math.round(parseFloat(document.getElementById("g50Input").value) || 2000));
+
+      const minRpm = Math.round((1000 * range.min) / (Math.PI * dm));
+      const maxRpm = Math.round((1000 * range.max) / (Math.PI * dm));
+      document.getElementById("recRpmBadge").textContent = `권장: ${minRpm.toLocaleString()} ~ ${maxRpm.toLocaleString()} rpm`;
+
+      let vc = 0;
+      let rpm = 0;
+
+      if (calcMode === "toRpm") {
+        vc = Math.max(0, parseFloat(document.getElementById("vcInput").value) || 0);
+        rpm = Math.round((1000 * vc) / (Math.PI * dm));
+
+        document.getElementById("primaryResultLabel").textContent = "계산된 주축 회전수 (N)";
+        document.getElementById("primaryResultValue").textContent = rpm.toLocaleString();
+        document.getElementById("primaryResultUnit").textContent = "rpm";
+        document.getElementById("subResultText").textContent = `권장 회전수 구간: ${minRpm.toLocaleString()} ~ ${maxRpm.toLocaleString()} rpm`;
+        document.getElementById("formulaDisplay").textContent = "계산식: N = (1000 × V) ÷ (π × D) · π = 3.1416";
+      } else {
+        rpm = Math.max(0, Math.round(parseFloat(document.getElementById("rpmInput").value) || 0));
+        vc = Math.round(((Math.PI * dm * rpm) / 1000) * 10) / 10;
+
+        document.getElementById("primaryResultLabel").textContent = "계산된 절삭속도 (V)";
+        document.getElementById("primaryResultValue").textContent = vc.toLocaleString();
+        document.getElementById("primaryResultUnit").textContent = "m/min";
+        document.getElementById("subResultText").textContent = `권장 절삭속도 구간: ${range.min} ~ ${range.max} m/min`;
+        document.getElementById("formulaDisplay").textContent = "계산식: V = (π × D × N) ÷ 1000 · π = 3.1416";
+      }
+
+      const g96Vc = Math.max(1, Math.round(vc));
+      const g97Rpm = Math.max(1, rpm);
+      document.getElementById("g96Code").textContent = `G50 S${g50Limit}; G96 S${g96Vc} M03;`;
+      document.getElementById("g97Code").textContent = `G97 S${g97Rpm} M03;`;
+
+      const toolLabel = currentTool === "carbide" ? "초경" : "HSS";
+      document.getElementById("topMatTool").textContent = `${MATERIAL_DATA[currentMat].name} · ${toolLabel}`;
+      document.getElementById("topDia").textContent = `Ø${dm}mm`;
+      document.getElementById("topVcRpm").textContent = `${vc}m/min · ${rpm.toLocaleString()}rpm`;
+
+      const isOverspeed = vc > range.max;
+      document.getElementById("resultBox").classList.toggle("overspeed", isOverspeed);
+      document.getElementById("overspeedAlert").style.display = isOverspeed ? "flex" : "none";
+      document.getElementById("warnVcText").textContent = `${vc} (권장 최대 ${range.max})`;
+
+      updateReportText();
+    }
+
+    function toggleCheck(type, id) {
+      const store = type === "pre" ? preState : postState;
+      store[id] = !store[id];
+      document.getElementById("item-" + id).classList.toggle("checked", !!store[id]);
+      if (type === "pre") {
+        const settingCheckIds = ["pre_crit1", "pre_crit2", "pre4", "pre5"];
+        if (settingCheckIds.every(itemId => preState[itemId])) {
+          settingChangedAlert = false;
+        }
+      }
+      updateCheckStatus();
+      updateReportText();
+    }
+
+    function resetChecks(type) {
+      if (type === "pre") {
+        preState = {};
+        settingChangedAlert = false;
+        PRE_CHECKS.forEach(item => document.getElementById("item-" + item.id).classList.remove("checked"));
+      } else {
+        postState = {};
+        POST_CHECKS.forEach(item => document.getElementById("item-" + item.id).classList.remove("checked"));
+      }
+      updateCheckStatus();
+      updateReportText();
+    }
+
+    function updateCheckStatus() {
+      const preCheckedCount = PRE_CHECKS.filter(i => preState[i.id]).length;
+      const postCheckedCount = POST_CHECKS.filter(i => postState[i.id]).length;
+      const criticalUncheckedCount = PRE_CHECKS.filter(i => i.critical && !preState[i.id]).length;
+
+      const prePct = Math.round((preCheckedCount / PRE_CHECKS.length) * 100);
+      const postPct = Math.round((postCheckedCount / POST_CHECKS.length) * 100);
+
+      // 탭 배지 업데이트
+      document.getElementById("preCountBadge").textContent = `${preCheckedCount}/${PRE_CHECKS.length} (${prePct}%)`;
+      document.getElementById("postCountBadge").textContent = `${postCheckedCount}/${POST_CHECKS.length} (${postPct}%)`;
+
+      // 진행률 바 업데이트
+      document.getElementById("preProgressText").textContent = `${preCheckedCount} / ${PRE_CHECKS.length} 완료 (${prePct}%)`;
+      const preBar = document.getElementById("preProgressBar");
+      preBar.style.width = `${prePct}%`;
+      preBar.classList.toggle("complete", preCheckedCount === PRE_CHECKS.length);
+
+      document.getElementById("postProgressText").textContent = `${postCheckedCount} / ${POST_CHECKS.length} 완료 (${postPct}%)`;
+      const postBar = document.getElementById("postProgressBar");
+      postBar.style.width = `${postPct}%`;
+      postBar.classList.toggle("complete", postCheckedCount === POST_CHECKS.length);
+
+      const isReady = preCheckedCount === PRE_CHECKS.length;
+      const pill = document.getElementById("globalStatusPill");
+      const banner = document.getElementById("preStatusBanner");
+
+      if (isReady) {
+        settingChangedAlert = false;
+        pill.className = "status-pill ready";
+        pill.textContent = "✅ 작업 시작 가능 (100%)";
+        banner.className = "alert-box safe";
+        banner.innerHTML = `
+          <div class="alert-icon">✅</div>
+          <div>
+            <strong>작업 전 안전·셋업 점검 완료 (작업 시작 가능)</strong><br />
+            바이트 장착 및 공구번호(T) 확인 완료! 가공 중에도 칩이 쌓이면 주축 정지 후 정리하세요.
+          </div>
+        `;
+      } else if (settingChangedAlert) {
+        pill.className = "status-pill locked";
+        pill.textContent = `⚠️ 세팅 변경됨 – 다시 확인하세요`;
+        banner.className = "alert-box danger";
+        banner.innerHTML = `
+          <div class="alert-icon">🔄</div>
+          <div>
+            <strong>세팅 변경됨 – 다시 확인하세요 (작업 시작 불가)</strong><br />
+            공작물 재질 또는 공구 종류가 변경되어 바이트 장착·공구번호(T)·척 고정·오프셋 체크가 해제되었습니다. 세팅 후 한 번 더 확인해 주세요.
+          </div>
+        `;
+      } else if (criticalUncheckedCount > 0) {
+        pill.className = "status-pill locked";
+        pill.textContent = `🚫 작업 시작 불가 (필수 미확인)`;
+        banner.className = "alert-box danger";
+        banner.innerHTML = `
+          <div class="alert-icon">🛑</div>
+          <div>
+            <strong>작업 시작 불가 — 빨간색 필수 항목 ${criticalUncheckedCount}개 미확인!</strong><br />
+            바이트 장착 상태와 공구번호(T) 일치를 눈으로 직접 확인 후 체크해야 합니다.
+          </div>
+        `;
+      } else {
+        pill.className = "status-pill locked";
+        pill.textContent = `🔒 작업 시작 불가 (${prePct}%)`;
+        banner.className = "alert-box danger";
+        banner.innerHTML = `
+          <div class="alert-icon">🛑</div>
+          <div>
+            <strong>작업 시작 불가 (${PRE_CHECKS.length - preCheckedCount}개 항목 미확인)</strong><br />
+            익숙해질수록 확인을 건너뛰기 쉽습니다. 나머지 일반 안전 항목도 모두 체크해 주세요.
+          </div>
+        `;
+      }
+    }
+
+    // 칩 제거 10분 타이머
+    function toggleChipTimer() {
+      const btn = document.getElementById("chipTimerBtn");
+      const text = document.getElementById("chipTimerText");
+
+      if (chipInterval) {
+        clearInterval(chipInterval);
+        chipInterval = null;
+        chipSecondsLeft = 600;
+        btn.textContent = "타이머 시작";
+        btn.classList.remove("secondary");
+        text.textContent = "10분 간격 칩 정리 알림 대기 중";
+        return;
+      }
+
+      btn.textContent = "중지/초기화";
+      btn.classList.add("secondary");
+      chipInterval = setInterval(() => {
+        chipSecondsLeft--;
+        const m = String(Math.floor(chipSecondsLeft / 60)).padStart(2, "0");
+        const s = String(chipSecondsLeft % 60).padStart(2, "0");
+        text.textContent = `다음 칩 정리 알림까지 ${m}:${s}`;
+
+        if (chipSecondsLeft <= 0) {
+          document.getElementById("chipAlertModal").classList.add("open");
+          chipSecondsLeft = 600;
+        }
+      }, 1000);
+    }
+
+    function closeChipModal() {
+      document.getElementById("chipAlertModal").classList.remove("open");
+    }
+
+    // 보고용 요약 텍스트 생성 및 복사
+    function updateReportText() {
+      const now = new Date();
+      const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      const worker = document.getElementById("workerNameInput").value.trim();
+      const remark = document.getElementById("remarkInput").value.trim() || "특이사항 없음";
+      const dm = getValidDiameter();
+      const range = MATERIAL_DATA[currentMat][currentTool];
+      const toolLabel = currentTool === "carbide" ? "초경" : "HSS";
+
+      let vc = 0;
+      let rpm = 0;
+      if (calcMode === "toRpm") {
+        vc = Math.max(0, parseFloat(document.getElementById("vcInput").value) || 0);
+        rpm = Math.round((1000 * vc) / (Math.PI * dm));
+      } else {
+        rpm = Math.max(0, Math.round(parseFloat(document.getElementById("rpmInput").value) || 0));
+        vc = Math.round(((Math.PI * dm * rpm) / 1000) * 10) / 10;
+      }
+
+      const preDone = PRE_CHECKS.filter(i => preState[i.id]).length;
+      const postDone = POST_CHECKS.filter(i => postState[i.id]).length;
+      const workerPrefix = worker ? ` (${worker})` : "";
+
+      const report =
+        `[${dateStr}${workerPrefix}] / 장비: CNC 선반 / ${MATERIAL_DATA[currentMat].name} / ${toolLabel} / Ø${dm}mm / ${vc}m/min·${rpm.toLocaleString()}rpm / 작업 전 점검 ${preDone}/${PRE_CHECKS.length} / 작업 후 점검 ${postDone}/${POST_CHECKS.length} / ${remark}`;
+
+      document.getElementById("reportPreview").value = report;
+    }
+
+    function copyReport() {
+      updateReportText();
+      const textarea = document.getElementById("reportPreview");
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+
+      try {
+        document.execCommand("copy");
+        showCopiedFeedback();
+      } catch (err) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(textarea.value).then(showCopiedFeedback);
+        }
+      }
+    }
+
+    function showCopiedFeedback() {
+      const btn = document.getElementById("copyBtn");
+      btn.textContent = "복사 완료";
+      btn.classList.add("copied");
+      setTimeout(() => {
+        btn.textContent = "복사";
+        btn.classList.remove("copied");
+      }, 2500);
+    }
+
+    init();
+  </script>
+</body>
+</html>
