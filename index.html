@@ -5,26 +5,85 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>CNC 선반 가공 조건 & 안전 점검표</title>
   <style>
+    /* ==========================================================================
+       [1. 위계 및 디자인 토큰]
+       - 폰트 굵기: 400(본문/보조), 600(라벨/제목/버튼), 800(강조/헤더), 900(회전수 결과만)
+       - 글자 크기 단계: 12px / 14px / 16px / 20px / 56px
+       - 기본 배경: 연회색(#f4f4f5), 카드: 흰색(#ffffff), 기본 테두리: 1px #d4d4d8
+       ========================================================================== */
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-light: #273549;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: #334155;
-      --primary: #3b82f6;
-      --primary-hover: #2563eb;
-      --safe: #10b981;
-      --safe-bg: rgba(16, 185, 129, 0.16);
-      --warn: #f59e0b;
-      --warn-bg: rgba(245, 158, 11, 0.16);
-      --danger: #ef4444;
-      --danger-bg: rgba(239, 68, 68, 0.18);
+      --bg: #f4f4f5;
+      --surface: #ffffff;
+      --surface-sub: #f4f4f5;
+      --text: #18181b;
+      --muted: #52525b;
+      --border: #d4d4d8;
+      --border-strong: #18181b;
+
+      /* 선택 상태 (진한 회색 배경 + 흰 글씨) */
+      --selected-bg: #18181b;
+      --selected-text: #ffffff;
+      --selected-muted: #d4d4d8;
+
+      /* 산업안전표지 3원칙: 빨강(금지·필수 미완료), 노랑(주의), 초록(완료) */
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+      --red-border: #fca5a5;
+      --red-text: #991b1b;
+
+      --yellow: #eab308;
+      --yellow-bg: #fefce8;
+      --yellow-border: #fde047;
+      --yellow-text: #713f12;
+
+      --green: #16a34a;
+      --green-bg: #f0fdf4;
+      --green-border: #86efac;
+      --green-text: #14532d;
+
+      /* CNC 조작반 모니터 (라이트/다크 공통) */
+      --cnc-bg: #090d09;
+      --cnc-cell: #0f160f;
+      --cnc-text: #22c55e;
+      --cnc-sub: #86efac;
+      --cnc-border: #166534;
+    }
+
+    /* 어두운 모드 (#18181b 기반, 동일 규칙 유지) */
+    body.dark-mode {
+      --bg: #18181b;
+      --surface: #27272a;
+      --surface-sub: #18181b;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --border: #3f3f46;
+      --border-strong: #f4f4f5;
+
+      --selected-bg: #f4f4f5;
+      --selected-text: #18181b;
+      --selected-muted: #52525b;
+
+      --red: #ef4444;
+      --red-bg: #2c1215;
+      --red-border: #7f1d1d;
+      --red-text: #fecaca;
+
+      --yellow: #facc15;
+      --yellow-bg: #29220a;
+      --yellow-border: #713f12;
+      --yellow-text: #fef08a;
+
+      --green: #22c55e;
+      --green-bg: #0c2617;
+      --green-border: #14532d;
+      --green-text: #bbf7d0;
     }
 
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      box-shadow: none !important;
+      text-shadow: none !important;
     }
 
     body {
@@ -33,29 +92,42 @@
       background-color: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", sans-serif;
+      font-size: 14px;
+      font-weight: 400;
       line-height: 1.45;
       padding-bottom: 48px;
     }
 
-    .container {
-      max-width: 540px;
-      margin: 0 auto;
-      padding: 0 14px;
+    /* 숫자 가독성 고정폭 정렬 */
+    .num,
+    input[type="number"],
+    .tab-badge,
+    .summary-strip strong,
+    .range-marks,
+    .progress-header {
+      font-variant-numeric: tabular-nums;
     }
 
-    /* 상단 고정 상태 바 */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* ==========================================================================
+       [5. 상단 고정 영역 - 한 줄 제목/상태 배지 + 두 번째 줄 요약]
+       ========================================================================== */
     .sticky-header {
       position: sticky;
       top: 0;
       z-index: 100;
-      background: rgba(15, 23, 42, 0.96);
-      backdrop-filter: blur(8px);
+      background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 12px 14px;
+      padding: 10px 16px;
     }
 
     .header-inner {
-      max-width: 540px;
+      max-width: 1120px;
       margin: 0 auto;
     }
 
@@ -63,97 +135,159 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
       margin-bottom: 8px;
-      gap: 8px;
     }
 
     .app-title {
       font-size: 16px;
       font-weight: 800;
       color: var(--text);
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .status-pill {
       font-size: 12px;
-      font-weight: 800;
-      padding: 5px 11px;
-      border-radius: 999px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      transition: all 0.2s ease;
+      gap: 6px;
       white-space: nowrap;
+      border: 1px solid;
+      flex-shrink: 0;
     }
 
     .status-pill.locked {
-      background: var(--danger-bg);
-      color: #fca5a5;
-      border: 1px solid var(--danger);
+      background: var(--red-bg);
+      color: var(--red-text);
+      border-color: var(--red);
+    }
+
+    .status-pill.warn {
+      background: var(--yellow-bg);
+      color: var(--yellow-text);
+      border-color: var(--yellow);
     }
 
     .status-pill.ready {
-      background: var(--safe-bg);
-      color: #6ee7b7;
-      border: 1px solid var(--safe);
+      background: var(--green-bg);
+      color: var(--green-text);
+      border-color: var(--green);
     }
 
     .summary-strip {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: var(--card);
+      background: var(--surface-sub);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 12px;
+      border-radius: 6px;
+      padding: 6px 12px;
       font-size: 12px;
       color: var(--muted);
-      gap: 6px;
+      gap: 8px;
+      white-space: nowrap;
+      overflow-x: auto;
     }
 
     .summary-strip strong {
+      font-weight: 600;
       color: var(--text);
-      font-weight: 700;
     }
 
-    /* 3단 탭 네비게이션 (장갑 터치 대응 큰 버튼) */
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin: 14px 0;
+    /* ==========================================================================
+       본문 최상단: 소속 부제목 + 다크모드 전환 바
+       ========================================================================== */
+    .sub-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0 4px 0;
     }
 
-    .tab-btn {
-      background: var(--card);
-      border: 1.5px solid var(--border);
-      color: var(--muted);
-      min-height: 54px;
-      padding: 10px 6px;
-      border-radius: 12px;
+    .app-subtitle {
       font-size: 14px;
-      font-weight: 800;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .theme-toggle-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      min-height: 40px;
+      padding: 0 14px;
+      font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .theme-toggle-btn:hover {
+      border-color: var(--border-strong);
+    }
+
+    /* ==========================================================================
+       4단계 진행 바 (계산 → 작업 전 → 작업 중 → 작업 후)
+       ========================================================================== */
+    .step-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 10px 0 16px 0;
+    }
+
+    .step-tab-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      min-height: 58px;
+      padding: 8px 6px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
+      gap: 4px;
+      text-align: center;
+      white-space: nowrap;
     }
 
-    .tab-btn.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
+    .step-tab-btn.done {
+      background: var(--green-bg);
+      border-color: var(--green);
+      color: var(--green-text);
+    }
+
+    .step-tab-btn.active {
+      background: var(--selected-bg);
+      border: 2px solid var(--border-strong);
+      color: var(--selected-text);
+    }
+
+    .step-tab-btn.active.done {
+      border-color: var(--green);
     }
 
     .tab-badge {
-      font-size: 11px;
-      padding: 1px 7px;
-      border-radius: 999px;
-      background: rgba(0, 0, 0, 0.28);
-      font-weight: 700;
+      font-size: 12px;
+      line-height: 1;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid currentColor;
+      font-weight: 600;
+      white-space: nowrap;
     }
 
     .tab-panel {
@@ -164,19 +298,62 @@
       display: block;
     }
 
-    /* 공통 카드 */
+    /* ==========================================================================
+       PC 1024px 이상: 계산 단계 2단 그리드 (왼쪽 입력 / 오른쪽 Sticky 결과)
+       ========================================================================== */
+    @media (min-width: 1024px) {
+      .calc-two-col {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 16px;
+        align-items: start;
+      }
+
+      .calc-sticky-col {
+        position: sticky;
+        top: 96px;
+      }
+    }
+
+    /* ==========================================================================
+       공통 카드 & 노랑-검정 사선 경고 띠 (작업 중 단계 전용)
+       ========================================================================== */
     .card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 8px;
       padding: 16px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .card.during-hazard-card {
+      position: relative;
+      padding-top: 22px;
+    }
+
+    .card.during-hazard-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: repeating-linear-gradient(
+        -45deg,
+        #eab308 0px,
+        #eab308 10px,
+        #18181b 10px,
+        #18181b 20px
+      );
     }
 
     .card-title {
       font-size: 16px;
       font-weight: 800;
       margin: 0 0 14px 0;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -185,64 +362,73 @@
 
     .label {
       display: block;
-      font-size: 13px;
-      font-weight: 700;
-      color: #cbd5e1;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
       margin-bottom: 8px;
+      white-space: nowrap;
     }
 
-    /* 양방향 계산 모드 전환 버튼 */
+    /* ==========================================================================
+       양방향 계산 모드 전환 및 재질·공구 선택 버튼 (선택됨 = 진한 회색 + 흰 글씨)
+       ========================================================================== */
     .mode-switch {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      background: var(--bg);
-      padding: 6px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
       margin-bottom: 16px;
     }
 
     .mode-btn {
-      min-height: 50px;
-      border: none;
-      border-radius: 10px;
-      background: transparent;
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 800;
+      min-height: 58px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface-sub);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
       cursor: pointer;
-      padding: 8px;
-      transition: 0.15s;
-      line-height: 1.3;
+      padding: 8px 10px;
+      line-height: 1.35;
+    }
+
+    .mode-btn small {
+      display: block;
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--muted);
+      margin-top: 2px;
     }
 
     .mode-btn.active {
-      background: var(--primary);
-      color: #fff;
+      background: var(--selected-bg);
+      border: 2px solid var(--border-strong);
+      color: var(--selected-text);
     }
 
-    /* 재질 / 공구 선택 버튼 그리드 (장갑 착용 터치 대응 큰 버튼) */
+    .mode-btn.active small {
+      color: var(--selected-muted);
+    }
+
     .btn-grid-2,
     .btn-grid-mat {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 8px;
       margin-bottom: 16px;
     }
 
     .select-chip {
-      background: var(--bg);
-      border: 1.5px solid var(--border);
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
       color: var(--text);
-      min-height: 62px;
-      padding: 12px;
-      border-radius: 12px;
+      min-height: 60px;
+      padding: 10px 12px;
+      border-radius: 6px;
       font-size: 14px;
-      font-weight: 700;
+      font-weight: 600;
       text-align: left;
       cursor: pointer;
-      transition: 0.15s;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -250,60 +436,68 @@
 
     .select-chip small {
       display: block;
-      font-size: 11px;
+      font-size: 12px;
       color: var(--muted);
-      font-weight: 500;
-      margin-top: 3px;
+      font-weight: 400;
+      margin-top: 2px;
     }
 
     .select-chip.active {
-      border-color: var(--primary);
-      background: rgba(59, 130, 246, 0.22);
-      box-shadow: inset 0 0 0 1px var(--primary);
+      background: var(--selected-bg);
+      border: 2px solid var(--border-strong);
+      color: var(--selected-text);
     }
 
-    /* 숫자 입력 & +/- 스텝퍼 버튼 */
+    .select-chip.active small {
+      color: var(--selected-muted);
+    }
+
+    /* ==========================================================================
+       숫자 입력 & 스텝퍼 버튼 (최소 높이 56px)
+       ========================================================================== */
     .stepper-group {
       display: flex;
       align-items: stretch;
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
 
     .step-btn {
-      min-width: 54px;
-      min-height: 54px;
-      background: var(--card-light);
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
+      min-width: 58px;
+      min-height: 56px;
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
+      border-radius: 6px;
       color: var(--text);
-      font-size: 20px;
-      font-weight: 800;
+      font-size: 16px;
+      font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       user-select: none;
+      white-space: nowrap;
     }
 
     .step-btn:active {
-      background: var(--primary);
-      border-color: var(--primary);
+      background: var(--selected-bg);
+      color: var(--selected-text);
+      border-color: var(--border-strong);
     }
 
     .input-row {
       flex: 1;
       display: flex;
       align-items: center;
-      background: var(--bg);
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
       padding: 4px 12px;
-      min-height: 54px;
+      min-height: 56px;
     }
 
     .input-row:focus-within {
-      border-color: var(--primary);
+      border: 2px solid var(--border-strong);
     }
 
     .input-row input[type="number"],
@@ -312,21 +506,21 @@
       background: transparent;
       border: none;
       color: var(--text);
-      font-size: 22px;
+      font-size: 20px;
       font-weight: 800;
-      padding: 6px 0;
+      padding: 4px 0;
       outline: none;
       min-width: 0;
     }
 
     .input-row input[type="text"] {
-      font-size: 15px;
-      font-weight: 600;
+      font-size: 14px;
+      font-weight: 400;
     }
 
     .unit-tag {
-      font-size: 13px;
-      font-weight: 700;
+      font-size: 12px;
+      font-weight: 600;
       color: var(--muted);
       margin-left: 8px;
       white-space: nowrap;
@@ -337,140 +531,230 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .rec-badge {
       font-size: 12px;
-      font-weight: 700;
-      color: #6ee7b7;
-      background: var(--safe-bg);
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
       padding: 3px 8px;
-      border-radius: 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .rec-badge.warn {
+      color: var(--yellow-text);
+      background: var(--yellow-bg);
+      border-color: var(--yellow);
     }
 
     input[type="range"] {
       width: 100%;
       height: 12px;
-      border-radius: 6px;
-      background: var(--bg);
+      border-radius: 4px;
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
       outline: none;
-      margin: 10px 0;
-      accent-color: var(--primary);
+      margin: 8px 0;
+      accent-color: var(--text);
       cursor: pointer;
     }
 
     .range-marks {
       display: flex;
       justify-content: space-between;
-      font-size: 11px;
+      font-size: 12px;
+      font-weight: 400;
       color: var(--muted);
+      white-space: nowrap;
     }
 
-    /* 결과 디스플레이 */
+    /* ==========================================================================
+       계산 결과 영역 (카드 1겹 원칙: 결과 박스는 테두리 없이 배경색만, CNC 패널만 테두리)
+       ========================================================================== */
     .result-box {
-      background: var(--bg);
-      border: 1.5px solid var(--border);
-      border-radius: 14px;
+      background: var(--surface-sub);
+      border: none;
+      border-radius: 6px;
       padding: 16px;
       text-align: center;
       margin-bottom: 12px;
     }
 
     .result-box.overspeed {
-      border-color: var(--danger);
-      background: var(--danger-bg);
+      background: var(--red-bg);
     }
 
     .result-label {
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 600;
       color: var(--muted);
     }
 
     .result-number {
-      font-size: 38px;
+      font-size: 56px;
       font-weight: 900;
-      letter-spacing: -0.5px;
-      margin: 4px 0;
-      color: #fff;
+      line-height: 1.08;
+      letter-spacing: -1px;
+      margin: 8px 0;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .result-box.overspeed .result-number {
+      color: var(--red);
     }
 
     .result-number span.unit {
-      font-size: 16px;
-      font-weight: 700;
+      font-size: 20px;
+      font-weight: 600;
       color: var(--muted);
+    }
+
+    /* 실제 CNC 조작반 화면 (검은 배경 + 초록 고정폭 글씨, 테두리 유지) */
+    .cnc-monitor-panel {
+      background-color: var(--cnc-bg);
+      border: 2px solid var(--cnc-border);
+      border-radius: 6px;
+      padding: 12px;
+      margin-top: 14px;
+      text-align: left;
+      font-family: "Consolas", "Monaco", "Courier New", ui-monospace, monospace;
+    }
+
+    .cnc-monitor-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 4px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--cnc-sub);
+      border-bottom: 1px solid var(--cnc-border);
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 480px) {
+      .cnc-monitor-header span:last-child {
+        display: none;
+      }
     }
 
     .gcode-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr;
       gap: 8px;
-      margin-top: 12px;
+    }
+
+    @media (min-width: 480px) {
+      .gcode-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .gcode-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     .gcode-item {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
+      background-color: var(--cnc-cell);
+      border: 1px solid var(--cnc-border);
+      border-radius: 4px;
       padding: 10px;
-      text-align: left;
     }
 
     .gcode-item code {
       display: block;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 14px;
+      font-family: "Consolas", "Monaco", "Courier New", ui-monospace, monospace;
+      font-size: 16px;
       font-weight: 800;
-      color: #38bdf8;
-      margin-bottom: 3px;
+      color: var(--cnc-text);
+      margin-bottom: 4px;
+      font-variant-numeric: tabular-nums;
     }
 
     .gcode-item span {
-      font-size: 11px;
-      color: var(--muted);
+      display: block;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", sans-serif;
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--cnc-sub);
     }
 
-    /* 경고 / 팁 배너 */
+    /* ==========================================================================
+       안전표지 알림 배너 & 24px 인라인 SVG 아이콘
+       ========================================================================== */
+    .safety-svg {
+      width: 24px;
+      height: 24px;
+      min-width: 24px;
+      min-height: 24px;
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+
+    .safety-svg-sm {
+      width: 16px;
+      height: 16px;
+      min-width: 16px;
+      min-height: 16px;
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+
     .alert-box {
-      border-radius: 12px;
-      padding: 13px;
-      font-size: 13px;
+      border-radius: 6px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 400;
       margin-top: 10px;
       display: flex;
       gap: 10px;
       align-items: flex-start;
+      border: 1px solid;
+    }
+
+    .alert-box strong {
+      font-weight: 800;
     }
 
     .alert-box.danger {
-      background: var(--danger-bg);
-      border: 1.5px solid var(--danger);
-      color: #fecaca;
+      background: var(--red-bg);
+      border-color: var(--red);
+      color: var(--red-text);
     }
 
     .alert-box.warn {
-      background: var(--warn-bg);
-      border: 1.5px solid var(--warn);
-      color: #fde68a;
+      background: var(--yellow-bg);
+      border-color: var(--yellow);
+      color: var(--yellow-text);
     }
 
     .alert-box.safe {
-      background: var(--safe-bg);
-      border: 1.5px solid var(--safe);
-      color: #a7f3d0;
+      background: var(--green-bg);
+      border-color: var(--green);
+      color: var(--green-text);
     }
 
-    .alert-icon {
-      font-size: 18px;
-      line-height: 1.2;
-    }
-
-    /* 진행률 바 (Progress Bar) */
+    /* ==========================================================================
+       진행률 바 & 체크리스트
+       ========================================================================== */
     .progress-wrap {
-      background: var(--bg);
+      background: var(--surface-sub);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
+      border-radius: 6px;
+      padding: 10px 12px;
       margin-bottom: 14px;
     }
 
@@ -478,152 +762,126 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 13px;
-      font-weight: 700;
+      font-size: 14px;
+      font-weight: 600;
       margin-bottom: 8px;
+      white-space: nowrap;
     }
 
     .progress-track {
       width: 100%;
-      height: 12px;
-      background: var(--card-light);
-      border-radius: 999px;
+      height: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
       overflow: hidden;
     }
 
     .progress-fill {
       height: 100%;
       width: 0%;
-      background: var(--primary);
-      border-radius: 999px;
-      transition: width 0.25s ease, background-color 0.25s ease;
+      background: var(--yellow);
     }
 
     .progress-fill.complete {
-      background: var(--safe);
+      background: var(--green);
     }
 
-    /* 체크리스트 스타일 (장갑 터치 대응 초대형 카드 & 체크박스) */
+    /* 체크리스트 항목 (장갑 터치 최소 높이 56px 이상) */
     .check-item {
       display: flex;
       align-items: flex-start;
-      gap: 16px;
-      background: var(--bg);
-      border: 2px solid var(--border);
-      border-radius: 14px;
-      min-height: 76px;
-      padding: 18px 16px;
-      margin-bottom: 12px;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      min-height: 68px;
+      padding: 14px;
+      margin-bottom: 10px;
       cursor: pointer;
-      transition: 0.15s;
       user-select: none;
     }
 
-    .check-item:active {
-      transform: scale(0.99);
-    }
-
     .check-item.checked {
-      border-color: var(--safe);
-      background: rgba(16, 185, 129, 0.12);
+      border-color: var(--green);
+      background: var(--green-bg);
     }
 
     .check-box-ui {
-      width: 34px;
-      height: 34px;
-      min-width: 34px;
-      border-radius: 10px;
-      border: 2.5px solid var(--muted);
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      border-radius: 4px;
+      border: 2px solid var(--border-strong);
+      background: var(--surface);
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-top: 1px;
-      font-weight: 900;
-      font-size: 20px;
+      margin-top: 2px;
+      font-weight: 800;
+      font-size: 16px;
       color: transparent;
     }
 
     .check-item.checked .check-box-ui {
-      background: var(--safe);
-      border-color: var(--safe);
-      color: #06281e;
+      background: var(--green);
+      border-color: var(--green);
+      color: #ffffff;
     }
 
-    /* 빨간색 핵심 필수 항목 강조 스타일 */
+    /* 빨간색 핵심 필수 항목 (금지·필수) */
     .check-item.critical {
-      border: 2px solid var(--danger);
-      background: var(--danger-bg);
+      border: 2px solid var(--red);
+      background: var(--red-bg);
     }
 
     .check-item.critical .check-box-ui {
-      border-color: #fca5a5;
+      border-color: var(--red);
     }
 
     .check-item.critical.checked {
-      border-color: var(--safe);
-      background: rgba(16, 185, 129, 0.14);
+      border: 2px solid var(--green);
+      background: var(--green-bg);
     }
 
+    .check-item.critical.checked .check-box-ui {
+      border-color: var(--green);
+    }
+
+    /* 필수 배지: 제목 앞 작은 인라인 태그 (12px, 좌우 여백 6px, 가로 확장 방지) */
+    .check-text strong .critical-badge,
     .critical-badge {
       display: inline-block;
-      background: var(--danger);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 6px;
-      margin-right: 6px;
-      vertical-align: middle;
-    }
-
-    .critical-tip-box {
-      margin-top: 8px;
-      padding: 8px 10px;
-      background: rgba(15, 23, 42, 0.75);
-      border-left: 3px solid #ef4444;
-      border-radius: 6px;
+      background: var(--red);
+      color: #ffffff;
       font-size: 12px;
-      font-weight: 700;
-      color: #fecaca;
-      line-height: 1.45;
-    }
-
-    .check-content-row {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      width: 100%;
-    }
-
-    @media (min-width: 440px) {
-      .check-item.critical .check-content-row {
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-      }
-      .check-item.critical .check-main-info {
-        flex: 1.2;
-      }
-      .check-item.critical .critical-tip-box {
-        flex: 1;
-        margin-top: 0;
-      }
+      font-weight: 600;
+      line-height: 1.3;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-right: 6px;
+      vertical-align: baseline;
+      white-space: nowrap;
+      width: auto;
     }
 
     .check-text {
-      width: 100%;
+      flex: 1;
+      min-width: 0;
     }
 
     .check-text strong {
       display: block;
-      font-size: 15px;
-      margin-bottom: 3px;
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text);
     }
 
-    .check-text span {
+    .check-text > span {
       display: block;
-      font-size: 12px;
+      font-size: 14px;
+      font-weight: 400;
       color: var(--muted);
     }
 
@@ -632,95 +890,115 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      background: var(--card-light);
+      gap: 12px;
+      background: var(--surface-sub);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 6px;
       padding: 12px 14px;
       margin-top: 12px;
     }
 
     .btn-small {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      border-radius: 12px;
-      min-height: 54px;
-      padding: 12px 16px;
+      background: var(--yellow);
+      color: #18181b;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      min-height: 56px;
+      padding: 0 16px;
       font-size: 14px;
-      font-weight: 800;
+      font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
     }
 
     .btn-small.secondary {
-      background: var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
     }
 
     .btn-reset-checks {
-      background: var(--card-light);
-      border: 1.5px solid var(--border);
-      color: #e2e8f0;
-      border-radius: 10px;
-      min-height: 44px;
-      padding: 8px 14px;
-      font-size: 13px;
-      font-weight: 800;
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      min-height: 40px;
+      padding: 0 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-step-next {
+      width: 100%;
+      min-height: 56px;
+      margin-top: 12px;
+      background: var(--green);
+      color: #ffffff;
+      border: 1px solid var(--green);
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: 600;
       cursor: pointer;
     }
 
     /* 보고용 요약 복사 박스 */
     .report-preview {
       width: 100%;
-      background: var(--bg);
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      color: #e2e8f0;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 13px;
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-family: "Consolas", "Monaco", ui-monospace, monospace;
+      font-size: 12px;
+      font-weight: 400;
       line-height: 1.55;
-      padding: 14px;
+      padding: 12px;
       resize: none;
-      height: 120px;
+      height: 112px;
       margin-bottom: 12px;
     }
 
     .btn-full {
       width: 100%;
-      min-height: 64px;
-      padding: 16px;
-      border-radius: 14px;
-      border: none;
-      font-size: 17px;
-      font-weight: 900;
+      min-height: 56px;
+      padding: 0 16px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      font-size: 16px;
+      font-weight: 600;
       cursor: pointer;
-      background: var(--primary);
-      color: #fff;
-      transition: 0.15s;
+      background: var(--selected-bg);
+      color: var(--selected-text);
     }
 
-    .btn-full:active {
-      transform: scale(0.99);
+    .btn-full:disabled {
+      background: var(--surface-sub);
+      border-color: var(--border);
+      color: var(--muted);
+      cursor: not-allowed;
     }
 
     .btn-full.copied {
-      background: var(--safe);
-      color: #052e16;
+      background: var(--green);
+      border-color: var(--green);
+      color: #ffffff;
     }
 
     .formula-note {
       font-size: 12px;
+      font-weight: 400;
       color: var(--muted);
       text-align: center;
       margin-top: 10px;
     }
 
-    /* 커스텀 알림 모달 (alert 대체) */
+    /* 커스텀 알림 모달 */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.8);
-      backdrop-filter: blur(4px);
+      background: rgba(0, 0, 0, 0.72);
       display: none;
       align-items: center;
       justify-content: center;
@@ -733,20 +1011,23 @@
     }
 
     .modal-card {
-      background: var(--card);
-      border: 1.5px solid var(--warn);
-      border-radius: 16px;
+      background: var(--surface);
+      border: 2px solid var(--yellow);
+      border-radius: 8px;
       max-width: 420px;
       width: 100%;
-      padding: 22px;
-      box-shadow: 0 20px 35px rgba(0, 0, 0, 0.5);
+      padding: 20px;
     }
 
     .modal-title {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 800;
-      color: #fde68a;
-      margin: 0 0 10px 0;
+      color: var(--yellow-text);
+      background: var(--yellow-bg);
+      border: 1px solid var(--yellow);
+      padding: 8px 12px;
+      border-radius: 6px;
+      margin: 0 0 12px 0;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -754,20 +1035,55 @@
 
     .modal-body {
       font-size: 14px;
+      font-weight: 400;
       color: var(--text);
       margin-bottom: 18px;
       line-height: 1.6;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-modal-cancel {
+      min-height: 56px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-sub);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-modal-danger {
+      min-height: 56px;
+      border-radius: 6px;
+      border: 1px solid var(--red);
+      background: var(--red);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
     }
   </style>
 </head>
 <body>
 
-  <!-- 상단 고정 상태 바 -->
+  <!-- 상단 고정 상태 바: 1줄 제목+상태 배지 / 2줄 요약 -->
   <header class="sticky-header">
     <div class="header-inner">
       <div class="app-title-row">
-        <div class="app-title">CNC 선반 조건 & 안전 점검</div>
-        <div id="globalStatusPill" class="status-pill locked">🔒 작업 전 점검 필요</div>
+        <div class="app-title">CNC 선반 가공 조건 & 안전 점검표</div>
+        <div id="globalStatusPill" class="status-pill locked">
+          <svg class="safety-svg-sm" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" fill="#dc2626"/>
+            <line x1="6.5" y1="6.5" x2="17.5" y2="17.5" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
+          <span>작업 시작 불가</span>
+        </div>
       </div>
       <div class="summary-strip">
         <span><strong id="topMatTool">일반강 · 초경</strong></span>
@@ -778,193 +1094,253 @@
   </header>
 
   <main class="container">
-    <!-- 3단 탭 -->
-    <nav class="tabs">
-      <button type="button" class="tab-btn active" data-tab="calc" onclick="switchTab('calc')">
-        <span>① 조건 계산</span>
-        <span class="tab-badge" id="calcModeBadge">회전수 계산</span>
+    <!-- 스크롤되는 본문 맨 위: 부제목 + 다크모드 전환 버튼 -->
+    <div class="sub-header-bar">
+      <div class="app-subtitle">폴리텍 기계시스템과 CNC 선반 실습용</div>
+      <button type="button" id="themeToggleBtn" class="theme-toggle-btn" onclick="toggleTheme()">어두운 모드</button>
+    </div>
+
+    <!-- 4단계 진행 바: 계산 → 작업 전 → 작업 중 → 작업 후 -->
+    <nav class="step-bar" aria-label="실습 4단계 진행 바">
+      <button type="button" class="step-tab-btn active" id="stepBtn-calc" data-tab="calc" onclick="switchTab('calc')">
+        <span id="stepTitle-calc">1. 계산</span>
+        <span class="tab-badge" id="calcModeBadge">회전수</span>
       </button>
-      <button type="button" class="tab-btn" data-tab="pre" onclick="switchTab('pre')">
-        <span>② 작업 전</span>
-        <span id="preCountBadge" class="tab-badge">0/8 (0%)</span>
+      <button type="button" class="step-tab-btn" id="stepBtn-pre" data-tab="pre" onclick="switchTab('pre')">
+        <span id="stepTitle-pre">2. 작업 전</span>
+        <span class="tab-badge" id="preCountBadge">0/8</span>
       </button>
-      <button type="button" class="tab-btn" data-tab="post" onclick="switchTab('post')">
-        <span>③ 작업 후</span>
-        <span id="postCountBadge" class="tab-badge">0/5 (0%)</span>
+      <button type="button" class="step-tab-btn" id="stepBtn-during" data-tab="during" onclick="switchTab('during')">
+        <span id="stepTitle-during">3. 작업 중</span>
+        <span class="tab-badge" id="duringStatusBadge">0/3</span>
+      </button>
+      <button type="button" class="step-tab-btn" id="stepBtn-post" data-tab="post" onclick="switchTab('post')">
+        <span id="stepTitle-post">4. 작업 후</span>
+        <span class="tab-badge" id="postCountBadge">0/5</span>
       </button>
     </nav>
 
-    <!-- 탭 1: 절삭조건 계산기 -->
+    <!-- 단계 1: 절삭조건 계산기 (PC 1024px 이상 2단 그리드) -->
     <section id="tab-calc" class="tab-panel active">
-      <div class="card">
-        <h2 class="card-title">1. 계산 모드 및 공작물·공구 선택</h2>
+      <div class="calc-two-col">
+        <!-- 왼쪽 입력 카드 -->
+        <div class="card">
+          <h2 class="card-title">1단계. 계산 모드 및 공작물·공구 선택</h2>
 
-        <!-- 양방향 계산 모드 선택 -->
-        <div class="mode-switch">
-          <button type="button" class="mode-btn active" id="mode-to-rpm" onclick="setCalcMode('toRpm')">
-            절삭속도 → 회전수(N)<br /><small style="font-weight:500; opacity:0.85;">N = 1000V ÷ (πD)</small>
-          </button>
-          <button type="button" class="mode-btn" id="mode-to-vc" onclick="setCalcMode('toVc')">
-            회전수 → 절삭속도(V)<br /><small style="font-weight:500; opacity:0.85;">V = (πDN) ÷ 1000</small>
-          </button>
-        </div>
-
-        <span class="label">공작물 재질 선택</span>
-        <div class="btn-grid-mat" id="materialGroup">
-          <button type="button" class="select-chip active" data-mat="carbon_low" onclick="selectMaterial('carbon_low')">
-            일반강 / 저탄소강
-            <small>SM20C 등 (P그룹)</small>
-          </button>
-          <button type="button" class="select-chip" data-mat="alloy_steel" onclick="selectMaterial('alloy_steel')">
-            구조용·합금강
-            <small>SM45C, SCM (P그룹)</small>
-          </button>
-          <button type="button" class="select-chip" data-mat="stainless" onclick="selectMaterial('stainless')">
-            스테인리스강
-            <small>SUS304 등 (M그룹)</small>
-          </button>
-          <button type="button" class="select-chip" data-mat="cast_iron" onclick="selectMaterial('cast_iron')">
-            회주철
-            <small>GC200 등 (K그룹)</small>
-          </button>
-          <button type="button" class="select-chip" data-mat="aluminum" onclick="selectMaterial('aluminum')">
-            알루미늄·비철금속
-            <small>AL6061 등 (N그룹)</small>
-          </button>
-        </div>
-
-        <span class="label">공구 종류 선택</span>
-        <div class="btn-grid-2">
-          <button type="button" class="select-chip active" id="tool-carbide" onclick="selectTool('carbide')">
-            초경 인서트 (Carbide)
-            <small>CNC 기본 · 고속/내열</small>
-          </button>
-          <button type="button" class="select-chip" id="tool-hss" onclick="selectTool('hss')">
-            고속도강 (HSS)
-            <small>저속 가공 · 열 주의</small>
-          </button>
-        </div>
-
-        <!-- 공작물 지름 입력 -->
-        <label class="label" for="diameterInput">공작물 지름 D (외경 mm)</label>
-        <div class="stepper-group">
-          <button type="button" class="step-btn" onclick="stepInput('diameterInput', -5)">-5</button>
-          <div class="input-row">
-            <input type="number" id="diameterInput" value="50" min="1" max="2000" step="1" oninput="updateCalculation()" />
-            <span class="unit-tag">mm (Ø)</span>
+          <!-- 양방향 계산 모드 선택 -->
+          <div class="mode-switch">
+            <button type="button" class="mode-btn active" id="mode-to-rpm" onclick="setCalcMode('toRpm')">
+              절삭속도 → 회전수(N)<small>N = 1000V ÷ (πD)</small>
+            </button>
+            <button type="button" class="mode-btn" id="mode-to-vc" onclick="setCalcMode('toVc')">
+              회전수 → 절삭속도(V)<small>V = (πDN) ÷ 1000</small>
+            </button>
           </div>
-          <button type="button" class="step-btn" onclick="stepInput('diameterInput', 5)">+5</button>
-        </div>
 
-        <!-- 모드 A: 절삭속도 V 입력 (직접 수정 + 슬라이더) -->
-        <div id="vcInputSection">
-          <div class="slider-header">
-            <label class="label" for="vcInput" style="margin:0;">절삭속도 V (직접 수정 가능)</label>
-            <span class="rec-badge" id="recRangeLabel">권장: 150 ~ 250 m/min</span>
+          <span class="label">공작물 재질 선택</span>
+          <div class="btn-grid-mat" id="materialGroup">
+            <button type="button" class="select-chip active" data-mat="carbon_low" onclick="selectMaterial('carbon_low')">
+              일반강 / 저탄소강
+              <small>SM20C 등 (P그룹)</small>
+            </button>
+            <button type="button" class="select-chip" data-mat="alloy_steel" onclick="selectMaterial('alloy_steel')">
+              구조용·합금강
+              <small>SM45C, SCM (P그룹)</small>
+            </button>
+            <button type="button" class="select-chip" data-mat="stainless" onclick="selectMaterial('stainless')">
+              스테인리스강
+              <small>SUS304 등 (M그룹)</small>
+            </button>
+            <button type="button" class="select-chip" data-mat="cast_iron" onclick="selectMaterial('cast_iron')">
+              회주철
+              <small>GC200 등 (K그룹)</small>
+            </button>
+            <button type="button" class="select-chip" data-mat="aluminum" onclick="selectMaterial('aluminum')">
+              알루미늄·비철금속
+              <small>AL6061 등 (N그룹)</small>
+            </button>
           </div>
-          <div class="stepper-group" style="margin-bottom:6px;">
-            <button type="button" class="step-btn" onclick="stepInput('vcInput', -10)">-10</button>
-            <div class="input-row">
-              <input type="number" id="vcInput" value="200" min="1" max="2000" step="1" oninput="onVcInputChange()" />
-              <span class="unit-tag">m/min</span>
-            </div>
-            <button type="button" class="step-btn" onclick="stepInput('vcInput', 10)">+10</button>
-          </div>
-          <input type="range" id="vcSlider" min="10" max="320" value="200" oninput="onSliderChange()" />
-          <div class="range-marks">
-            <span id="minMark">최소 10</span>
-            <span>슬라이더 또는 숫자칸 직접 입력</span>
-            <span id="maxMark">최대 320</span>
-          </div>
-        </div>
 
-        <!-- 모드 B: 주축 회전수 N 입력 (역계산 모드) -->
-        <div id="rpmInputSection" style="display:none;">
-          <div class="slider-header">
-            <label class="label" for="rpmInput" style="margin:0;">주축 회전수 N 입력</label>
-            <span class="rec-badge" id="recRpmBadge">권장: 955 ~ 1,592 rpm</span>
+          <span class="label">공구 종류 선택</span>
+          <div class="btn-grid-2">
+            <button type="button" class="select-chip active" id="tool-carbide" onclick="selectTool('carbide')">
+              초경 인서트 (Carbide)
+              <small>CNC 기본 · 고속/내열</small>
+            </button>
+            <button type="button" class="select-chip" id="tool-hss" onclick="selectTool('hss')">
+              고속도강 (HSS)
+              <small>저속 가공 · 열 주의</small>
+            </button>
           </div>
+
+          <span class="label">가공 구분 (이송 추천)</span>
+          <div class="btn-grid-2">
+            <button type="button" class="select-chip active" id="cut-rough" onclick="selectCutType('rough')">
+              황삭 (Roughing)
+              <small id="roughFeedDesc">권장 이송: 0.20 ~ 0.30 mm/rev</small>
+            </button>
+            <button type="button" class="select-chip" id="cut-finish" onclick="selectCutType('finish')">
+              정삭 (Finishing)
+              <small id="finishFeedDesc">권장 이송: 0.05 ~ 0.15 mm/rev</small>
+            </button>
+          </div>
+
+          <!-- 공작물 지름 입력 -->
+          <label class="label" for="diameterInput">공작물 지름 D (외경 mm)</label>
           <div class="stepper-group">
-            <button type="button" class="step-btn" onclick="stepInput('rpmInput', -100)">-100</button>
+            <button type="button" class="step-btn" onclick="stepInput('diameterInput', -5)">-5</button>
             <div class="input-row">
-              <input type="number" id="rpmInput" value="1273" min="1" max="10000" step="10" oninput="updateCalculation()" />
-              <span class="unit-tag">rpm</span>
+              <input type="number" id="diameterInput" value="50" min="1" max="2000" step="1" oninput="updateCalculation()" />
+              <span class="unit-tag">mm (Ø)</span>
             </div>
-            <button type="button" class="step-btn" onclick="stepInput('rpmInput', 100)">+100</button>
+            <button type="button" class="step-btn" onclick="stepInput('diameterInput', 5)">+5</button>
           </div>
-        </div>
 
-        <!-- G50 최고 회전수 제한 직접 입력 (기계·척 사양 기준) -->
-        <div class="slider-header" style="margin-top: 6px;">
-          <label class="label" for="g50Input" style="margin:0;">최고 회전수 제한 G50 (기계·척 사양 직접 입력)</label>
-          <span class="rec-badge" style="color:#93c5fd; background:rgba(59,130,246,0.16);">G96 필수 설정</span>
-        </div>
-        <div class="stepper-group" style="margin-bottom: 4px;">
-          <button type="button" class="step-btn" onclick="stepInput('g50Input', -100)">-100</button>
-          <div class="input-row">
-            <input type="number" id="g50Input" value="2000" min="100" max="10000" step="100" oninput="updateCalculation()" />
-            <span class="unit-tag">rpm (G50)</span>
-          </div>
-          <button type="button" class="step-btn" onclick="stepInput('g50Input', 100)">+100</button>
-        </div>
-      </div>
-
-      <!-- 계산 결과 카드 -->
-      <div class="card">
-        <h2 class="card-title">2. 계산 결과 및 CNC 입력값</h2>
-
-        <div id="resultBox" class="result-box">
-          <div class="result-label" id="primaryResultLabel">계산된 주축 회전수 (N)</div>
-          <div class="result-number">
-            <span id="primaryResultValue">1,273</span>
-            <span class="unit" id="primaryResultUnit">rpm</span>
-          </div>
-          <div class="result-label" id="subResultText">권장 회전수 구간: 955 ~ 1,592 rpm</div>
-
-          <div class="gcode-grid">
-            <div class="gcode-item">
-              <code id="g96Code">G50 S2000; G96 S200 M03;</code>
-              <span>주속일정제어 (외경·단면 가공용)</span>
+          <!-- 모드 A: 절삭속도 V 입력 -->
+          <div id="vcInputSection">
+            <div class="slider-header">
+              <label class="label" for="vcInput" style="margin:0;">절삭속도 V (직접 수정 가능)</label>
+              <span class="rec-badge" id="recRangeLabel">권장: 150 ~ 250 m/min</span>
             </div>
-            <div class="gcode-item">
-              <code id="g97Code">G97 S1273 M03;</code>
-              <span>회전수일정제어 (드릴·나사 가공용)</span>
+            <div class="stepper-group" style="margin-bottom:6px;">
+              <button type="button" class="step-btn" onclick="stepInput('vcInput', -10)">-10</button>
+              <div class="input-row">
+                <input type="number" id="vcInput" value="200" min="1" max="2000" step="1" oninput="onVcInputChange()" />
+                <span class="unit-tag">m/min</span>
+              </div>
+              <button type="button" class="step-btn" onclick="stepInput('vcInput', 10)">+10</button>
+            </div>
+            <input type="range" id="vcSlider" min="10" max="320" value="200" oninput="onSliderChange()" />
+            <div class="range-marks">
+              <span id="minMark">최소 10</span>
+              <span>슬라이더 또는 숫자칸 직접 입력</span>
+              <span id="maxMark">최대 320</span>
             </div>
           </div>
-        </div>
 
-        <!-- 과속 경고 배너 -->
-        <div id="overspeedAlert" class="alert-box danger" style="display:none;">
-          <div class="alert-icon">🚨</div>
-          <div>
-            <strong>권장 절삭속도 초과! (<span id="warnVcText"></span> m/min)</strong><br />
-            속도를 올리면 빨리 끝날 것 같지만 불량(표면 거칠기, 공구 마모)이 늘어 재작업이 생긴다. 권장 범위 안으로 낮추세요.
+          <!-- 모드 B: 주축 회전수 N 입력 -->
+          <div id="rpmInputSection" style="display:none;">
+            <div class="slider-header">
+              <label class="label" for="rpmInput" style="margin:0;">주축 회전수 N 입력</label>
+              <span class="rec-badge" id="recRpmBadge">권장: 955 ~ 1,592 rpm</span>
+            </div>
+            <div class="stepper-group">
+              <button type="button" class="step-btn" onclick="stepInput('rpmInput', -100)">-100</button>
+              <div class="input-row">
+                <input type="number" id="rpmInput" value="1273" min="1" max="10000" step="10" oninput="updateCalculation()" />
+                <span class="unit-tag">rpm</span>
+              </div>
+              <button type="button" class="step-btn" onclick="stepInput('rpmInput', 100)">+100</button>
+            </div>
+          </div>
+
+          <!-- G50 최고 회전수 제한 직접 입력 -->
+          <div class="slider-header" style="margin-top: 8px;">
+            <label class="label" for="g50Input" style="margin:0;">최고 회전수 제한 G50 (기계·척 사양 직접 입력)</label>
+            <span class="rec-badge warn">G96 필수 설정</span>
+          </div>
+          <div class="stepper-group" style="margin-bottom: 0;">
+            <button type="button" class="step-btn" onclick="stepInput('g50Input', -100)">-100</button>
+            <div class="input-row">
+              <input type="number" id="g50Input" value="2000" min="100" max="10000" step="100" oninput="updateCalculation()" />
+              <span class="unit-tag">rpm (G50)</span>
+            </div>
+            <button type="button" class="step-btn" onclick="stepInput('g50Input', 100)">+100</button>
           </div>
         </div>
 
-        <!-- 재질별 가공 팁 -->
-        <div id="materialTipBox" class="alert-box warn">
-          <div class="alert-icon">💡</div>
-          <div id="materialTipText">일반강: 칩이 길게 말릴 수 있으니 칩 브레이커 상태와 칩 쌓임을 수시로 확인하세요.</div>
-        </div>
+        <!-- 오른쪽 결과·CNC 패널 (PC에서 Sticky) -->
+        <div class="calc-sticky-col">
+          <div class="card">
+            <h2 class="card-title">계산 결과 및 CNC 조작반 입력값</h2>
 
-        <div class="formula-note" id="formulaDisplay">
-          계산식: N = (1000 × V) ÷ (π × D) · π = 3.1416
+            <!-- 결과 박스는 테두리 없이 배경색만, CNC 패널만 테두리 유지 -->
+            <div id="resultBox" class="result-box">
+              <div class="result-label" id="primaryResultLabel">계산된 주축 회전수 (N)</div>
+              <div class="result-number">
+                <span id="primaryResultValue">1,273</span>
+                <span class="unit" id="primaryResultUnit">rpm</span>
+              </div>
+              <div class="result-label num" id="subResultText">권장 회전수 구간: 955 ~ 1,592 rpm</div>
+
+              <!-- 실제 CNC 조작반 화면 (검은 배경 + 초록 고정폭 글씨) -->
+              <div class="cnc-monitor-panel">
+                <div class="cnc-monitor-header">
+                  <span>CNC LATHE CONTROL // MDI</span>
+                  <span>SPINDLE: CW (M03)</span>
+                </div>
+                <div class="gcode-grid">
+                  <div class="gcode-item">
+                    <code id="g96Code">G50 S2000; G96 S200 M03;</code>
+                    <span>주속일정제어 (외경·단면 가공용)</span>
+                  </div>
+                  <div class="gcode-item">
+                    <code id="g97Code">G97 S1273 M03;</code>
+                    <span>회전수일정제어 (드릴·나사 가공용)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 과속 경고 배너 (빨강: 금지·위험) -->
+            <div id="overspeedAlert" class="alert-box danger" style="display:none;">
+              <svg class="safety-svg" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" fill="#dc2626"/>
+                <line x1="6.5" y1="6.5" x2="17.5" y2="17.5" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+              </svg>
+              <div>
+                <strong>권장 절삭속도 초과 (<span id="warnVcText"></span> m/min)</strong><br />
+                속도를 올리면 빨리 끝날 것 같지만 불량(표면 거칠기, 공구 마모)이 늘어 재작업이 생긴다. 권장 범위 안으로 낮추세요.
+              </div>
+            </div>
+
+            <!-- G50 회전수 제한 도달 주의 배너 (노랑: 주의) -->
+            <div id="g50LimitAlert" class="alert-box warn" style="display:none;">
+              <svg class="safety-svg" viewBox="0 0 24 24" aria-hidden="true">
+                <polygon points="12,2 22.5,21 1.5,21" fill="#eab308" stroke="#18181b" stroke-width="1.5" stroke-linejoin="round"/>
+                <rect x="11" y="8.5" width="2" height="6" rx="1" fill="#18181b"/>
+                <circle cx="12" cy="17.5" r="1.2" fill="#18181b"/>
+              </svg>
+              <div>
+                <strong>G50 최고 회전수 제한 도달 (<span id="g50WarnDetail"></span>)</strong><br />
+                G50 제한에 걸려 실제 절삭속도가 계산값보다 낮아진다. 지름이 작은 단면 가공에서 자주 생긴다.
+              </div>
+            </div>
+
+            <!-- 재질별 가공 주의 팁 (노랑: 주의) -->
+            <div id="materialTipBox" class="alert-box warn">
+              <svg class="safety-svg" viewBox="0 0 24 24" aria-hidden="true">
+                <polygon points="12,2 22.5,21 1.5,21" fill="#eab308" stroke="#18181b" stroke-width="1.5" stroke-linejoin="round"/>
+                <rect x="11" y="8.5" width="2" height="6" rx="1" fill="#18181b"/>
+                <circle cx="12" cy="17.5" r="1.2" fill="#18181b"/>
+              </svg>
+              <div id="materialTipText">일반강: 칩이 길게 말릴 수 있으니 칩 브레이커 상태와 칩 쌓임을 수시로 확인하세요.</div>
+            </div>
+
+            <div class="formula-note" id="formulaDisplay">
+              계산식: N = (1000 × V) ÷ (π × D) · π = 3.1416
+            </div>
+
+            <button type="button" class="btn-step-next" onclick="completeCalcAndNext()">작업 전 점검으로 →</button>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 탭 2: 작업 전 안전·셋업 점검표 -->
+    <!-- 단계 2: 작업 전 안전·셋업 점검표 -->
     <section id="tab-pre" class="tab-panel">
       <div class="card">
         <h2 class="card-title">
-          <span>작업 전 필수 안전·셋업 점검</span>
-          <button type="button" class="btn-reset-checks" onclick="resetChecks('pre')">초기화</button>
+          <span>2단계. 작업 전 필수 안전·셋업 점검</span>
+          <button type="button" class="btn-reset-checks" onclick="requestResetChecks('pre')">초기화</button>
         </h2>
 
         <!-- 상단 작업 시작 불가 / 가능 경고 배너 -->
         <div id="preStatusBanner" class="alert-box danger" style="margin-top:0; margin-bottom:14px;">
-          <div class="alert-icon">🛑</div>
+          <svg class="safety-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" fill="#dc2626"/>
+            <line x1="6.5" y1="6.5" x2="17.5" y2="17.5" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
           <div>
             <strong>작업 시작 불가 (핵심 필수 항목 미체크)</strong><br />
             빨간색 핵심 필수 항목을 포함해 모든 항목을 확인해야 작업이 가능합니다.
@@ -982,31 +1358,72 @@
           </div>
         </div>
 
-        <div id="preChecklistContainer"></div>
-      </div>
+        <!-- 필수 항목 두 개 공통 팁: 두 항목 위에 한 번만 노란 주의 박스로 표시 -->
+        <div class="alert-box warn" style="margin-top:0; margin-bottom:12px;">
+          <svg class="safety-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <polygon points="12,2 22.5,21 1.5,21" fill="#eab308" stroke="#18181b" stroke-width="1.5" stroke-linejoin="round"/>
+            <rect x="11" y="8.5" width="2" height="6" rx="1" fill="#18181b"/>
+            <circle cx="12" cy="17.5" r="1.2" fill="#18181b"/>
+          </svg>
+          <div>
+            <strong>필수 공구 확인 팁:</strong> 프로그램만 보고 공구 장착을 놓치기 쉽다. 시작 버튼 전에 공구대를 눈으로 직접 확인하세요.
+          </div>
+        </div>
 
-      <!-- 작업 전/후 사이: 작업 중 주의 카드 -->
-      <div class="card" style="border-color: var(--warn);">
-        <h2 class="card-title" style="color: #fde68a;">
-          <span>⚠️ 작업 중 주의 (가공 진행 시 수시 확인)</span>
+        <div id="preChecklistContainer"></div>
+
+        <button type="button" class="btn-step-next" onclick="switchTab('during')">작업 중 주의로 →</button>
+      </div>
+    </section>
+
+    <!-- 단계 3: 작업 중 주의 (상단 노랑-검정 사선 경고 띠 6px 적용) -->
+    <section id="tab-during" class="tab-panel">
+      <div class="card during-hazard-card">
+        <h2 class="card-title">
+          <span>3단계. 작업 중 주의 & 초품 확인</span>
+          <button type="button" class="btn-reset-checks" onclick="requestResetChecks('during')">초기화</button>
         </h2>
 
+        <!-- 초품 확인 진행률 바 -->
+        <div class="progress-wrap">
+          <div class="progress-header">
+            <span>초품 확인 진행률</span>
+            <span id="duringProgressText">0 / 3 완료 (0%)</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="duringProgressBar"></div>
+          </div>
+        </div>
+
+        <div id="duringChecklistContainer" style="margin-bottom:14px;"></div>
+
         <div class="alert-box warn" style="margin-top:0; margin-bottom:10px;">
-          <div class="alert-icon">🌀</div>
+          <svg class="safety-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <polygon points="12,2 22.5,21 1.5,21" fill="#eab308" stroke="#18181b" stroke-width="1.5" stroke-linejoin="round"/>
+            <rect x="11" y="8.5" width="2" height="6" rx="1" fill="#18181b"/>
+            <circle cx="12" cy="17.5" r="1.2" fill="#18181b"/>
+          </svg>
           <div>
             <strong>칩(Chip) 말림 방지:</strong> 칩이 쌓이면 공작물·공구에 말려 들어가니 수시로 주축을 정지한 후 칩을 제거하세요.
           </div>
         </div>
 
         <div class="alert-box warn" style="margin-top:0; margin-bottom:10px;">
-          <div class="alert-icon">🪝</div>
+          <svg class="safety-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <polygon points="12,2 22.5,21 1.5,21" fill="#eab308" stroke="#18181b" stroke-width="1.5" stroke-linejoin="round"/>
+            <rect x="11" y="8.5" width="2" height="6" rx="1" fill="#18181b"/>
+            <circle cx="12" cy="17.5" r="1.2" fill="#18181b"/>
+          </svg>
           <div>
             <strong>전용 도구 사용:</strong> 맨손이나 면장갑 대신 반드시 <strong>칩 제거 도구(칩 후크·브러시)</strong>를 사용하세요.
           </div>
         </div>
 
         <div class="alert-box danger" style="margin-top:0; margin-bottom:12px;">
-          <div class="alert-icon">🚨</div>
+          <svg class="safety-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" fill="#dc2626"/>
+            <line x1="6.5" y1="6.5" x2="17.5" y2="17.5" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
           <div>
             <strong>이상 징후 즉시 정지:</strong> 가공 중 평소와 다른 소리·진동이 나면 즉시 비상정지 또는 피드 홀드·주축 정지를 누르세요.
           </div>
@@ -1015,20 +1432,22 @@
         <!-- 가공 중 칩 제거 리마인드 & 타이머 -->
         <div class="chip-timer-bar" style="margin-top:0;">
           <div>
-            <strong style="font-size:14px; display:block;">🧹 가공 중 칩(Chip) 제거 리마인더</strong>
-            <span id="chipTimerText" style="font-size:12px; color:var(--muted);">10분 간격 칩 정리 알림 대기 중</span>
+            <strong style="font-size:14px; font-weight:600; display:block;">가공 중 칩(Chip) 제거 리마인더</strong>
+            <span id="chipTimerText" class="num" style="font-size:12px; color:var(--muted);">10분 간격 칩 정리 알림 대기 중</span>
           </div>
           <button type="button" id="chipTimerBtn" class="btn-small" onclick="toggleChipTimer()">타이머 시작</button>
         </div>
+
+        <button type="button" class="btn-step-next" style="margin-top:14px;" onclick="switchTab('post')">작업 후 점검으로 →</button>
       </div>
     </section>
 
-    <!-- 탭 3: 작업 후 정리 & 보고용 복사 -->
+    <!-- 단계 4: 작업 후 정리 & 보고용 복사 -->
     <section id="tab-post" class="tab-panel">
       <div class="card">
         <h2 class="card-title">
-          <span>작업 후 마무리 점검</span>
-          <button type="button" class="btn-reset-checks" onclick="resetChecks('post')">초기화</button>
+          <span>4단계. 작업 후 마무리 점검</span>
+          <button type="button" class="btn-reset-checks" onclick="requestResetChecks('post')">초기화</button>
         </h2>
 
         <!-- 작업 후 진행률 바 -->
@@ -1046,7 +1465,7 @@
       </div>
 
       <div class="card">
-        <h2 class="card-title">📋 실습일지·보고용 요약 복사</h2>
+        <h2 class="card-title">실습일지·보고용 요약 복사</h2>
         <label class="label" for="workerNameInput">작업자 / 학번 (선택 입력)</label>
         <div class="input-row" style="margin-bottom:12px;">
           <input type="text" id="workerNameInput" placeholder="예: 기계시스템과 홍길동" oninput="updateReportText()" />
@@ -1058,7 +1477,7 @@
         </div>
 
         <textarea id="reportPreview" class="report-preview" readonly></textarea>
-        <button type="button" id="copyBtn" class="btn-full" onclick="copyReport()">복사</button>
+        <button type="button" id="copyBtn" class="btn-full" onclick="copyReport()" disabled>남은 점검: 작업 전 8개, 작업 후 5개</button>
       </div>
     </section>
   </main>
@@ -1066,46 +1485,105 @@
   <!-- 커스텀 경고 알림 모달 -->
   <div id="chipAlertModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-card">
-      <h3 class="modal-title">⚠️ 칩 제거 확인 시간</h3>
+      <h3 class="modal-title">
+        <svg class="safety-svg" viewBox="0 0 24 24" aria-hidden="true">
+          <polygon points="12,2 22.5,21 1.5,21" fill="#eab308" stroke="#18181b" stroke-width="1.5" stroke-linejoin="round"/>
+          <rect x="11" y="8.5" width="2" height="6" rx="1" fill="#18181b"/>
+          <circle cx="12" cy="17.5" r="1.2" fill="#18181b"/>
+        </svg>
+        <span>칩 제거 확인 시간</span>
+      </h3>
       <div class="modal-body">
-        칩이 공작물·공구에 말리기 전에 <strong>주축을 완전히 정지</strong>시킨 뒤 <strong>칩 후크·브러시</strong>로 칩을 제거하세요!<br />
-        <span style="color:#fca5a5; font-size:13px;">(※ 맨손 및 면장갑 착용 작업 절대 금지)</span>
+        칩이 공작물·공구에 말리기 전에 <strong>주축을 완전히 정지</strong>시킨 뒤 <strong>칩 후크·브러시</strong>로 칩을 제거하세요.<br />
+        <span style="color:var(--red-text); font-weight:600;">(※ 맨손 및 면장갑 착용 작업 절대 금지)</span>
       </div>
       <button type="button" class="btn-full" onclick="closeChipModal()">확인 (타이머 재시작)</button>
     </div>
   </div>
 
+  <!-- 초기화 확인 모달 -->
+  <div id="resetConfirmModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card" style="border-color: var(--red);">
+      <h3 class="modal-title" style="background: var(--red-bg); border-color: var(--red); color: var(--red-text);">
+        <svg class="safety-svg" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" fill="#dc2626"/>
+          <line x1="6.5" y1="6.5" x2="17.5" y2="17.5" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>
+        <span>점검 항목 초기화</span>
+      </h3>
+      <div class="modal-body" id="resetConfirmBody">
+        정말 초기화할까요?
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-modal-cancel" onclick="closeResetModal()">취소</button>
+        <button type="button" class="btn-modal-danger" onclick="confirmResetChecks()">초기화</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    // 1. 재질별 권장 절삭속도 데이터 (m/min)
+    const STORAGE_KEY = "cnc_lathe_checklist_state_v1";
+
+    // 산업안전표지 인라인 SVG 헬퍼 (상태 배너 및 상태 배지 표시용)
+    const SVG_ICONS = {
+      danger24: `<svg class="safety-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#dc2626"/><line x1="6.5" y1="6.5" x2="17.5" y2="17.5" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/></svg>`,
+      warn24: `<svg class="safety-svg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2 22.5,21 1.5,21" fill="#eab308" stroke="#18181b" stroke-width="1.5" stroke-linejoin="round"/><rect x="11" y="8.5" width="2" height="6" rx="1" fill="#18181b"/><circle cx="12" cy="17.5" r="1.2" fill="#18181b"/></svg>`,
+      safe24: `<svg class="safety-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#16a34a"/><polyline points="7,12.5 10.5,16 17.5,8.5" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      danger16: `<svg class="safety-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#dc2626"/><line x1="6.5" y1="6.5" x2="17.5" y2="17.5" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/></svg>`,
+      warn16: `<svg class="safety-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2 22.5,21 1.5,21" fill="#eab308" stroke="#18181b" stroke-width="1.5" stroke-linejoin="round"/><rect x="11" y="8.5" width="2" height="6" rx="1" fill="#18181b"/><circle cx="12" cy="17.5" r="1.2" fill="#18181b"/></svg>`,
+      safe16: `<svg class="safety-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#16a34a"/><polyline points="7,12.5 10.5,16 17.5,8.5" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+    };
+
+    // 1. 재질별 권장 절삭속도(m/min) 및 권장 이송(mm/rev) 데이터
     const MATERIAL_DATA = {
       carbon_low: {
         name: "일반강/저탄소강",
         hss: { min: 20, max: 35, def: 28 },
         carbide: { min: 150, max: 250, def: 200 },
+        feed: {
+          carbide: { rough: [0.20, 0.30], finish: [0.05, 0.15] },
+          hss: { rough: [0.15, 0.25], finish: [0.04, 0.10] }
+        },
         tip: "일반강: 연속 칩이 길게 감길 수 있으므로 칩 쌓임을 수시로 확인하세요."
       },
       alloy_steel: {
         name: "구조용·합금강",
         hss: { min: 15, max: 25, def: 20 },
         carbide: { min: 100, max: 200, def: 150 },
+        feed: {
+          carbide: { rough: [0.18, 0.28], finish: [0.05, 0.12] },
+          hss: { rough: [0.12, 0.20], finish: [0.04, 0.08] }
+        },
         tip: "합금강: 절삭 부하가 크므로 공구 돌출 길이를 짧게 세팅하고 과속을 피하세요."
       },
       stainless: {
         name: "스테인리스강",
         hss: { min: 10, max: 18, def: 14 },
         carbide: { min: 80, max: 160, def: 120 },
+        feed: {
+          carbide: { rough: [0.15, 0.25], finish: [0.05, 0.12] },
+          hss: { rough: [0.10, 0.18], finish: [0.04, 0.08] }
+        },
         tip: "스테인리스강: 가공경화성이 높아 열이 쉽게 쌓입니다. 저속·안정적 이송과 절삭유 공급이 중요합니다."
       },
       cast_iron: {
         name: "회주철",
         hss: { min: 18, max: 28, def: 23 },
         carbide: { min: 100, max: 180, def: 140 },
+        feed: {
+          carbide: { rough: [0.20, 0.35], finish: [0.08, 0.18] },
+          hss: { rough: [0.15, 0.25], finish: [0.05, 0.12] }
+        },
         tip: "회주철: 분진 형태의 짧은 칩이 비산하므로 방진·보호구 및 도어 닫힘을 꼭 확인하세요."
       },
       aluminum: {
         name: "알루미늄·비철금속",
         hss: { min: 150, max: 250, def: 200 },
         carbide: { min: 300, max: 800, def: 450 },
+        feed: {
+          carbide: { rough: [0.20, 0.40], finish: [0.05, 0.15] },
+          hss: { rough: [0.15, 0.30], finish: [0.05, 0.12] }
+        },
         tip: "알루미늄: 고속 가공이 가능하지만 최고 회전수 제한(G50)을 반드시 설정하고 긴 칩 말림에 주의하세요."
       }
     };
@@ -1117,14 +1595,14 @@
         critical: true,
         title: "바이트 장착·고정 확인",
         desc: "공구대(터렛)에 실제 가공할 바이트와 인서트가 단단히 체결되었는지 확인",
-        tip: "⚠️ 프로그램만 보고 공구 장착을 놓치기 쉽다. 시작 버튼 전에 공구대를 눈으로 직접 확인"
+        tip: "프로그램만 보고 공구 장착을 놓치기 쉽다. 시작 버튼 전에 공구대를 눈으로 직접 확인"
       },
       {
         id: "pre_crit2",
         critical: true,
         title: "프로그램 공구번호(T)와 실제 공구대 위치 일치 확인",
         desc: "G코드의 T0101 등 공구번호와 실제 공구대 번호·오프셋 위치가 일치하는지 대조",
-        tip: "⚠️ 프로그램만 보고 공구 장착을 놓치기 쉽다. 시작 버튼 전에 공구대를 눈으로 직접 확인"
+        tip: "프로그램만 보고 공구 장착을 놓치기 쉽다. 시작 버튼 전에 공구대를 눈으로 직접 확인"
       },
       { id: "pre1", title: "복장 단정 & 면장갑 미착용", desc: "소매 단추 고정, 회전체 말림 방지를 위해 면장갑 절대 착용 금지" },
       { id: "pre2", title: "주축대·터렛 위 수공구/척 키 제거", desc: "가동 시 수공구 낙하로 인한 튕김(비래) 사고 예방" },
@@ -1132,6 +1610,12 @@
       { id: "pre4", title: "공작물 척 고정 및 긴 공작물 심압대·방진구 지지", desc: "원심력에 의한 공작물 휘어짐·진동·이탈 방지" },
       { id: "pre5", title: "USB G코드 프로그램 및 공구 오프셋·원점 확인", desc: "G96/G97 S값 및 G50 최고 회전수 제한 확인 완료" },
       { id: "pre6", title: "수동 핸들(MPG) 배율·방향 초기화 확인", desc: "자동 사이클 시작 전 핸들 오조작 및 충돌 위험 점검" }
+    ];
+
+    const DURING_CHECKS = [
+      { id: "dur1", title: "싱글블록 실행 및 이송·급속 오버라이드를 낮춰 첫 가공 시작", desc: "충돌 방지를 위해 첫 공구 진입 시 싱글블록과 낮은 오버라이드로 접근 경로 확인" },
+      { id: "dur2", title: "첫 가공 중 이상 소리·진동 없음 확인", desc: "채터링(떨림)·비정상 절삭음이 발생하면 즉시 정지 후 조건·공구 상태 재점검" },
+      { id: "dur3", title: "초품(첫 제품) 치수 측정 완료 후 연속 가공", desc: "첫 가공 완료 후 주축 정지 상태에서 치수·마모 오프셋 보정 후 연속 가공 진행" }
     ];
 
     const POST_CHECKS = [
@@ -1143,21 +1627,131 @@
     ];
 
     // 상태 변수
-    let calcMode = "toRpm"; // 'toRpm' (V -> N) 또는 'toVc' (N -> V)
+    let calcMode = "toRpm";
     let currentMat = "carbon_low";
     let currentTool = "carbide";
+    let currentCutType = "rough";
     let preState = {};
+    let duringState = {};
     let postState = {};
+    let calcDone = false;
     let settingChangedAlert = false;
+    let pendingResetType = null;
     let chipInterval = null;
-    let chipSecondsLeft = 600; // 10분
+    let chipSecondsLeft = 600;
 
     // 초기화
     function init() {
       renderChecklists();
-      selectMaterial("carbon_low", true);
+      const restored = loadSavedState();
+      if (!restored) {
+        selectMaterial("carbon_low", true);
+        selectCutType("rough", true);
+      }
       updateCheckStatus();
       updateReportText();
+    }
+
+    // localStorage 자동 저장 및 복원
+    function saveState() {
+      try {
+        const state = {
+          calcMode,
+          currentMat,
+          currentTool,
+          currentCutType,
+          diameter: document.getElementById("diameterInput").value,
+          vc: document.getElementById("vcInput").value,
+          rpm: document.getElementById("rpmInput").value,
+          g50: document.getElementById("g50Input").value,
+          worker: document.getElementById("workerNameInput").value,
+          remark: document.getElementById("remarkInput").value,
+          preState,
+          duringState,
+          postState,
+          calcDone,
+          settingChangedAlert,
+          darkMode: document.body.classList.contains("dark-mode")
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // 스토리지 제한 환경 무시
+      }
+    }
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const s = JSON.parse(raw);
+
+        if (s.darkMode) {
+          document.body.classList.add("dark-mode");
+          document.getElementById("themeToggleBtn").textContent = "현장 모드 (밝게)";
+        }
+
+        currentMat = MATERIAL_DATA[s.currentMat] ? s.currentMat : "carbon_low";
+        currentTool = (s.currentTool === "hss" || s.currentTool === "carbide") ? s.currentTool : "carbide";
+        currentCutType = (s.currentCutType === "finish" || s.currentCutType === "rough") ? s.currentCutType : "rough";
+        calcMode = (s.calcMode === "toVc" || s.calcMode === "toRpm") ? s.calcMode : "toRpm";
+
+        document.querySelectorAll("#materialGroup .select-chip").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.mat === currentMat);
+        });
+        document.getElementById("tool-carbide").classList.toggle("active", currentTool === "carbide");
+        document.getElementById("tool-hss").classList.toggle("active", currentTool === "hss");
+        document.getElementById("cut-rough").classList.toggle("active", currentCutType === "rough");
+        document.getElementById("cut-finish").classList.toggle("active", currentCutType === "finish");
+
+        applyRecommendedSpeed(true);
+
+        if (s.diameter) document.getElementById("diameterInput").value = s.diameter;
+        if (s.vc) {
+          document.getElementById("vcInput").value = s.vc;
+          const slider = document.getElementById("vcSlider");
+          const vcNum = parseFloat(s.vc) || 0;
+          if (vcNum > parseFloat(slider.max)) {
+            slider.max = Math.ceil(vcNum * 1.2);
+            document.getElementById("maxMark").textContent = `최대 ${slider.max}`;
+          }
+          slider.value = vcNum;
+        }
+        if (s.rpm) document.getElementById("rpmInput").value = s.rpm;
+        if (s.g50) document.getElementById("g50Input").value = s.g50;
+        if (typeof s.worker === "string") document.getElementById("workerNameInput").value = s.worker;
+        if (typeof s.remark === "string") document.getElementById("remarkInput").value = s.remark;
+
+        preState = s.preState && typeof s.preState === "object" ? s.preState : {};
+        duringState = s.duringState && typeof s.duringState === "object" ? s.duringState : {};
+        postState = s.postState && typeof s.postState === "object" ? s.postState : {};
+        calcDone = !!s.calcDone;
+        settingChangedAlert = !!s.settingChangedAlert;
+
+        PRE_CHECKS.forEach(item => {
+          const el = document.getElementById("item-" + item.id);
+          if (el) el.classList.toggle("checked", !!preState[item.id]);
+        });
+        DURING_CHECKS.forEach(item => {
+          const el = document.getElementById("item-" + item.id);
+          if (el) el.classList.toggle("checked", !!duringState[item.id]);
+        });
+        POST_CHECKS.forEach(item => {
+          const el = document.getElementById("item-" + item.id);
+          if (el) el.classList.toggle("checked", !!postState[item.id]);
+        });
+
+        setCalcMode(calcMode, true);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    // 현장 모드(밝은 고대비) / 어두운 모드 전환
+    function toggleTheme() {
+      const isDark = document.body.classList.toggle("dark-mode");
+      document.getElementById("themeToggleBtn").textContent = isDark ? "현장 모드 (밝게)" : "어두운 모드";
+      saveState();
     }
 
     function renderChecklists() {
@@ -1165,21 +1759,30 @@
       if (preContainer) {
         preContainer.innerHTML = PRE_CHECKS.map(item => {
           const criticalClass = item.critical ? " critical" : "";
-          const badgeHtml = item.critical ? `<span class="critical-badge">핵심 필수</span>` : "";
-          const tipHtml = item.tip ? `<div class="critical-tip-box">${item.tip}</div>` : "";
+          const badgeHtml = item.critical ? `<span class="critical-badge">필수</span>` : "";
           return `
             <div class="check-item${criticalClass}" id="item-${item.id}" onclick="toggleCheck('pre', '${item.id}')">
               <div class="check-box-ui">✓</div>
-              <div class="check-content-row">
-                <div class="check-text check-main-info">
-                  <strong>${badgeHtml}${item.title}</strong>
-                  <span>${item.desc}</span>
-                </div>
-                ${tipHtml}
+              <div class="check-text">
+                <strong>${badgeHtml}${item.title}</strong>
+                <span>${item.desc}</span>
               </div>
             </div>
           `;
         }).join("");
+      }
+
+      const duringContainer = document.getElementById("duringChecklistContainer");
+      if (duringContainer) {
+        duringContainer.innerHTML = DURING_CHECKS.map(item => `
+          <div class="check-item" id="item-${item.id}" onclick="toggleCheck('during', '${item.id}')">
+            <div class="check-box-ui">✓</div>
+            <div class="check-text">
+              <strong>${item.title}</strong>
+              <span>${item.desc}</span>
+            </div>
+          </div>
+        `).join("");
       }
 
       const postContainer = document.getElementById("postChecklistContainer");
@@ -1197,23 +1800,35 @@
     }
 
     function switchTab(tabName) {
-      document.querySelectorAll(".tab-btn").forEach(btn => {
+      if (tabName !== "calc") {
+        calcDone = true;
+      }
+
+      document.querySelectorAll(".step-tab-btn").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.tab === tabName);
       });
       document.querySelectorAll(".tab-panel").forEach(panel => {
         panel.classList.toggle("active", panel.id === "tab-" + tabName);
       });
+
+      updateStepBarStatus();
+      saveState();
       if (tabName === "post") updateReportText();
     }
 
-    function setCalcMode(mode) {
+    function completeCalcAndNext() {
+      calcDone = true;
+      switchTab("pre");
+    }
+
+    function setCalcMode(mode, skipSave = false) {
       calcMode = mode;
       document.getElementById("mode-to-rpm").classList.toggle("active", mode === "toRpm");
       document.getElementById("mode-to-vc").classList.toggle("active", mode === "toVc");
       document.getElementById("vcInputSection").style.display = mode === "toRpm" ? "block" : "none";
       document.getElementById("rpmInputSection").style.display = mode === "toVc" ? "block" : "none";
-      document.getElementById("calcModeBadge").textContent = mode === "toRpm" ? "회전수 계산" : "절삭속도 계산";
-      updateCalculation();
+      document.getElementById("calcModeBadge").textContent = mode === "toRpm" ? "회전수" : "절삭속도";
+      updateCalculation(skipSave);
     }
 
     function selectMaterial(matKey, isInitial = false) {
@@ -1241,7 +1856,13 @@
       updateCalculation();
     }
 
-    // 재질 또는 공구 변경 시 공구·세팅 관련 점검 항목 자동 해제 및 재확인 알림 활성화
+    function selectCutType(cutType, isInitial = false) {
+      currentCutType = cutType;
+      document.getElementById("cut-rough").classList.toggle("active", cutType === "rough");
+      document.getElementById("cut-finish").classList.toggle("active", cutType === "finish");
+      updateCalculation(isInitial);
+    }
+
     function invalidateToolSettingChecks() {
       const settingCheckIds = ["pre_crit1", "pre_crit2", "pre4", "pre5"];
       let hadCheckedItems = false;
@@ -1261,35 +1882,43 @@
       updateCheckStatus();
     }
 
-    // 공작물 재질·공구 선택 시 권장 절삭속도 자동 입력
-    function applyRecommendedSpeed() {
-      const range = MATERIAL_DATA[currentMat][currentTool];
+    function applyRecommendedSpeed(preserveValue = false) {
+      const mat = MATERIAL_DATA[currentMat];
+      const range = mat[currentTool];
       const slider = document.getElementById("vcSlider");
       const sliderMin = Math.max(5, Math.floor(range.min * 0.6));
       const sliderMax = Math.max(range.def + 50, Math.ceil(range.max * 1.3));
 
       slider.min = sliderMin;
       slider.max = sliderMax;
-      slider.value = range.def;
-      document.getElementById("vcInput").value = range.def;
+      if (!preserveValue) {
+        slider.value = range.def;
+        document.getElementById("vcInput").value = range.def;
+      }
+
+      const feedInfo = mat.feed[currentTool];
+      document.getElementById("roughFeedDesc").textContent = `권장 이송: ${feedInfo.rough[0].toFixed(2)} ~ ${feedInfo.rough[1].toFixed(2)} mm/rev`;
+      document.getElementById("finishFeedDesc").textContent = `권장 이송: ${feedInfo.finish[0].toFixed(2)} ~ ${feedInfo.finish[1].toFixed(2)} mm/rev`;
 
       document.getElementById("minMark").textContent = `최소 ${sliderMin}`;
       document.getElementById("maxMark").textContent = `최대 ${sliderMax}`;
       document.getElementById("recRangeLabel").textContent = `권장: ${range.min} ~ ${range.max} m/min`;
-      document.getElementById("materialTipText").textContent = MATERIAL_DATA[currentMat].tip;
+      document.getElementById("materialTipText").textContent = mat.tip;
     }
 
     function getValidDiameter() {
-      const diaVal = parseFloat(document.getElementById("diameterInput").value);
-      return (!diaVal || diaVal <= 0) ? 1 : diaVal;
+      const val = parseFloat(document.getElementById("diameterInput").value);
+      return (!val || val <= 0) ? 1 : val;
     }
 
     function stepInput(inputId, delta) {
       const input = document.getElementById(inputId);
-      const minVal = parseFloat(input.min) || 1;
-      const currentVal = parseFloat(input.value) || 0;
-      const nextVal = Math.max(minVal, currentVal + delta);
-      input.value = nextVal;
+      if (!input) return;
+      const min = parseFloat(input.min) || 1;
+      const max = parseFloat(input.max) || 10000;
+      const current = parseFloat(input.value) || 0;
+      const next = Math.min(max, Math.max(min, current + delta));
+      input.value = next;
 
       if (inputId === "vcInput") {
         onVcInputChange();
@@ -1299,24 +1928,30 @@
     }
 
     function onVcInputChange() {
-      const vcVal = Math.max(1, parseFloat(document.getElementById("vcInput").value) || 0);
+      const val = parseFloat(document.getElementById("vcInput").value);
       const slider = document.getElementById("vcSlider");
-      if (vcVal > parseFloat(slider.max)) {
-        slider.max = Math.ceil(vcVal * 1.2);
-        document.getElementById("maxMark").textContent = `최대 ${slider.max}`;
+      if (!isNaN(val) && val > 0) {
+        if (val > parseFloat(slider.max)) {
+          slider.max = Math.ceil(val * 1.2);
+          document.getElementById("maxMark").textContent = `최대 ${slider.max}`;
+        }
+        slider.value = val;
       }
-      slider.value = vcVal;
       updateCalculation();
     }
 
     function onSliderChange() {
-      document.getElementById("vcInput").value = document.getElementById("vcSlider").value;
+      const sliderVal = document.getElementById("vcSlider").value;
+      document.getElementById("vcInput").value = sliderVal;
       updateCalculation();
     }
 
-    function updateCalculation() {
+    function updateCalculation(skipSave = false) {
       const dm = getValidDiameter();
-      const range = MATERIAL_DATA[currentMat][currentTool];
+      const mat = MATERIAL_DATA[currentMat];
+      const range = mat[currentTool];
+      const feedRange = mat.feed[currentTool][currentCutType];
+      const recommendedFeed = feedRange[0];
       const g50Limit = Math.max(1, Math.round(parseFloat(document.getElementById("g50Input").value) || 2000));
 
       const minRpm = Math.round((1000 * range.min) / (Math.PI * dm));
@@ -1333,7 +1968,7 @@
         document.getElementById("primaryResultLabel").textContent = "계산된 주축 회전수 (N)";
         document.getElementById("primaryResultValue").textContent = rpm.toLocaleString();
         document.getElementById("primaryResultUnit").textContent = "rpm";
-        document.getElementById("subResultText").textContent = `권장 회전수 구간: ${minRpm.toLocaleString()} ~ ${maxRpm.toLocaleString()} rpm`;
+        document.getElementById("subResultText").textContent = `권장 회전수: ${minRpm.toLocaleString()}~${maxRpm.toLocaleString()} rpm · 권장 이송: ${feedRange[0].toFixed(2)}~${feedRange[1].toFixed(2)} mm/rev`;
         document.getElementById("formulaDisplay").textContent = "계산식: N = (1000 × V) ÷ (π × D) · π = 3.1416";
       } else {
         rpm = Math.max(0, Math.round(parseFloat(document.getElementById("rpmInput").value) || 0));
@@ -1342,17 +1977,19 @@
         document.getElementById("primaryResultLabel").textContent = "계산된 절삭속도 (V)";
         document.getElementById("primaryResultValue").textContent = vc.toLocaleString();
         document.getElementById("primaryResultUnit").textContent = "m/min";
-        document.getElementById("subResultText").textContent = `권장 절삭속도 구간: ${range.min} ~ ${range.max} m/min`;
+        document.getElementById("subResultText").textContent = `권장 절삭속도: ${range.min}~${range.max} m/min · 권장 이송: ${feedRange[0].toFixed(2)}~${feedRange[1].toFixed(2)} mm/rev`;
         document.getElementById("formulaDisplay").textContent = "계산식: V = (π × D × N) ÷ 1000 · π = 3.1416";
       }
 
       const g96Vc = Math.max(1, Math.round(vc));
       const g97Rpm = Math.max(1, rpm);
-      document.getElementById("g96Code").textContent = `G50 S${g50Limit}; G96 S${g96Vc} M03;`;
-      document.getElementById("g97Code").textContent = `G97 S${g97Rpm} M03;`;
+      const feedStr = Number(recommendedFeed.toFixed(2)).toString();
+      document.getElementById("g96Code").textContent = `G50 S${g50Limit}; G96 S${g96Vc} M03; G99 F${feedStr};`;
+      document.getElementById("g97Code").textContent = `G97 S${g97Rpm} M03; G99 F${feedStr};`;
 
       const toolLabel = currentTool === "carbide" ? "초경" : "HSS";
-      document.getElementById("topMatTool").textContent = `${MATERIAL_DATA[currentMat].name} · ${toolLabel}`;
+      const cutLabel = currentCutType === "rough" ? "황삭" : "정삭";
+      document.getElementById("topMatTool").textContent = `${mat.name} · ${toolLabel}(${cutLabel})`;
       document.getElementById("topDia").textContent = `Ø${dm}mm`;
       document.getElementById("topVcRpm").textContent = `${vc}m/min · ${rpm.toLocaleString()}rpm`;
 
@@ -1361,11 +1998,16 @@
       document.getElementById("overspeedAlert").style.display = isOverspeed ? "flex" : "none";
       document.getElementById("warnVcText").textContent = `${vc} (권장 최대 ${range.max})`;
 
+      const isG50Limited = rpm > g50Limit;
+      document.getElementById("g50LimitAlert").style.display = isG50Limited ? "flex" : "none";
+      document.getElementById("g50WarnDetail").textContent = `계산 ${rpm.toLocaleString()}rpm > 제한 G50 S${g50Limit.toLocaleString()}`;
+
       updateReportText();
+      if (!skipSave) saveState();
     }
 
     function toggleCheck(type, id) {
-      const store = type === "pre" ? preState : postState;
+      const store = type === "pre" ? preState : (type === "during" ? duringState : postState);
       store[id] = !store[id];
       document.getElementById("item-" + id).classList.toggle("checked", !!store[id]);
       if (type === "pre") {
@@ -1376,38 +2018,95 @@
       }
       updateCheckStatus();
       updateReportText();
+      saveState();
     }
 
-    function resetChecks(type) {
+    function requestResetChecks(type) {
+      pendingResetType = type;
+      const labelMap = {
+        pre: "작업 전 점검 항목",
+        during: "초품 확인 점검 항목",
+        post: "작업 후 점검 항목"
+      };
+      document.getElementById("resetConfirmBody").textContent = `${labelMap[type] || "점검 항목"}을 정말 초기화할까요?`;
+      document.getElementById("resetConfirmModal").classList.add("open");
+    }
+
+    function closeResetModal() {
+      pendingResetType = null;
+      document.getElementById("resetConfirmModal").classList.remove("open");
+    }
+
+    function confirmResetChecks() {
+      if (!pendingResetType) return;
+      const type = pendingResetType;
+      closeResetModal();
+
       if (type === "pre") {
         preState = {};
         settingChangedAlert = false;
         PRE_CHECKS.forEach(item => document.getElementById("item-" + item.id).classList.remove("checked"));
+      } else if (type === "during") {
+        duringState = {};
+        DURING_CHECKS.forEach(item => document.getElementById("item-" + item.id).classList.remove("checked"));
       } else {
         postState = {};
         POST_CHECKS.forEach(item => document.getElementById("item-" + item.id).classList.remove("checked"));
       }
       updateCheckStatus();
       updateReportText();
+      saveState();
+    }
+
+    function updateStepBarStatus() {
+      const preCheckedCount = PRE_CHECKS.filter(i => preState[i.id]).length;
+      const duringCheckedCount = DURING_CHECKS.filter(i => duringState[i.id]).length;
+      const postCheckedCount = POST_CHECKS.filter(i => postState[i.id]).length;
+
+      const isPreDone = preCheckedCount === PRE_CHECKS.length;
+      const isDuringDone = duringCheckedCount === DURING_CHECKS.length;
+      const isPostDone = postCheckedCount === POST_CHECKS.length;
+
+      const btnCalc = document.getElementById("stepBtn-calc");
+      btnCalc.classList.toggle("done", calcDone);
+      document.getElementById("stepTitle-calc").textContent = calcDone ? "✓ 1. 계산" : "1. 계산";
+
+      const btnPre = document.getElementById("stepBtn-pre");
+      btnPre.classList.toggle("done", isPreDone);
+      document.getElementById("stepTitle-pre").textContent = isPreDone ? "✓ 2. 작업 전" : "2. 작업 전";
+
+      const btnDuring = document.getElementById("stepBtn-during");
+      btnDuring.classList.toggle("done", isDuringDone);
+      document.getElementById("stepTitle-during").textContent = isDuringDone ? "✓ 3. 작업 중" : "3. 작업 중";
+      document.getElementById("duringStatusBadge").textContent = `${duringCheckedCount}/${DURING_CHECKS.length}`;
+
+      const btnPost = document.getElementById("stepBtn-post");
+      btnPost.classList.toggle("done", isPostDone);
+      document.getElementById("stepTitle-post").textContent = isPostDone ? "✓ 4. 작업 후" : "4. 작업 후";
     }
 
     function updateCheckStatus() {
       const preCheckedCount = PRE_CHECKS.filter(i => preState[i.id]).length;
+      const duringCheckedCount = DURING_CHECKS.filter(i => duringState[i.id]).length;
       const postCheckedCount = POST_CHECKS.filter(i => postState[i.id]).length;
       const criticalUncheckedCount = PRE_CHECKS.filter(i => i.critical && !preState[i.id]).length;
 
       const prePct = Math.round((preCheckedCount / PRE_CHECKS.length) * 100);
+      const duringPct = Math.round((duringCheckedCount / DURING_CHECKS.length) * 100);
       const postPct = Math.round((postCheckedCount / POST_CHECKS.length) * 100);
 
-      // 탭 배지 업데이트
-      document.getElementById("preCountBadge").textContent = `${preCheckedCount}/${PRE_CHECKS.length} (${prePct}%)`;
-      document.getElementById("postCountBadge").textContent = `${postCheckedCount}/${POST_CHECKS.length} (${postPct}%)`;
+      document.getElementById("preCountBadge").textContent = `${preCheckedCount}/${PRE_CHECKS.length}`;
+      document.getElementById("postCountBadge").textContent = `${postCheckedCount}/${POST_CHECKS.length}`;
 
-      // 진행률 바 업데이트
       document.getElementById("preProgressText").textContent = `${preCheckedCount} / ${PRE_CHECKS.length} 완료 (${prePct}%)`;
       const preBar = document.getElementById("preProgressBar");
       preBar.style.width = `${prePct}%`;
       preBar.classList.toggle("complete", preCheckedCount === PRE_CHECKS.length);
+
+      document.getElementById("duringProgressText").textContent = `${duringCheckedCount} / ${DURING_CHECKS.length} 완료 (${duringPct}%)`;
+      const duringBar = document.getElementById("duringProgressBar");
+      duringBar.style.width = `${duringPct}%`;
+      duringBar.classList.toggle("complete", duringCheckedCount === DURING_CHECKS.length);
 
       document.getElementById("postProgressText").textContent = `${postCheckedCount} / ${POST_CHECKS.length} 완료 (${postPct}%)`;
       const postBar = document.getElementById("postProgressBar");
@@ -1421,21 +2120,21 @@
       if (isReady) {
         settingChangedAlert = false;
         pill.className = "status-pill ready";
-        pill.textContent = "✅ 작업 시작 가능 (100%)";
+        pill.innerHTML = `${SVG_ICONS.safe16}<span>작업 시작 가능</span>`;
         banner.className = "alert-box safe";
         banner.innerHTML = `
-          <div class="alert-icon">✅</div>
+          ${SVG_ICONS.safe24}
           <div>
             <strong>작업 전 안전·셋업 점검 완료 (작업 시작 가능)</strong><br />
-            바이트 장착 및 공구번호(T) 확인 완료! 가공 중에도 칩이 쌓이면 주축 정지 후 정리하세요.
+            바이트 장착 및 공구번호(T) 확인 완료. 가공 중에도 칩이 쌓이면 주축 정지 후 정리하세요.
           </div>
         `;
       } else if (settingChangedAlert) {
-        pill.className = "status-pill locked";
-        pill.textContent = `⚠️ 세팅 변경됨 – 다시 확인하세요`;
-        banner.className = "alert-box danger";
+        pill.className = "status-pill warn";
+        pill.innerHTML = `${SVG_ICONS.warn16}<span>세팅 변경됨 – 재확인</span>`;
+        banner.className = "alert-box warn";
         banner.innerHTML = `
-          <div class="alert-icon">🔄</div>
+          ${SVG_ICONS.warn24}
           <div>
             <strong>세팅 변경됨 – 다시 확인하세요 (작업 시작 불가)</strong><br />
             공작물 재질 또는 공구 종류가 변경되어 바이트 장착·공구번호(T)·척 고정·오프셋 체크가 해제되었습니다. 세팅 후 한 번 더 확인해 주세요.
@@ -1443,26 +2142,48 @@
         `;
       } else if (criticalUncheckedCount > 0) {
         pill.className = "status-pill locked";
-        pill.textContent = `🚫 작업 시작 불가 (필수 미확인)`;
+        pill.innerHTML = `${SVG_ICONS.danger16}<span>작업 시작 불가 (필수 미체크)</span>`;
         banner.className = "alert-box danger";
         banner.innerHTML = `
-          <div class="alert-icon">🛑</div>
+          ${SVG_ICONS.danger24}
           <div>
-            <strong>작업 시작 불가 — 빨간색 필수 항목 ${criticalUncheckedCount}개 미확인!</strong><br />
+            <strong>작업 시작 불가 — 빨간색 필수 항목 ${criticalUncheckedCount}개 미확인</strong><br />
             바이트 장착 상태와 공구번호(T) 일치를 눈으로 직접 확인 후 체크해야 합니다.
           </div>
         `;
       } else {
         pill.className = "status-pill locked";
-        pill.textContent = `🔒 작업 시작 불가 (${prePct}%)`;
+        pill.innerHTML = `${SVG_ICONS.danger16}<span>작업 시작 불가 (${prePct}%)</span>`;
         banner.className = "alert-box danger";
         banner.innerHTML = `
-          <div class="alert-icon">🛑</div>
+          ${SVG_ICONS.danger24}
           <div>
             <strong>작업 시작 불가 (${PRE_CHECKS.length - preCheckedCount}개 항목 미확인)</strong><br />
             익숙해질수록 확인을 건너뛰기 쉽습니다. 나머지 일반 안전 항목도 모두 체크해 주세요.
           </div>
         `;
+      }
+
+      updateStepBarStatus();
+      updateCopyButtonState();
+    }
+
+    function updateCopyButtonState() {
+      const preRemaining = PRE_CHECKS.length - PRE_CHECKS.filter(i => preState[i.id]).length;
+      const duringRemaining = DURING_CHECKS.length - DURING_CHECKS.filter(i => duringState[i.id]).length;
+      const postRemaining = POST_CHECKS.length - POST_CHECKS.filter(i => postState[i.id]).length;
+      const copyBtn = document.getElementById("copyBtn");
+      if (!copyBtn) return;
+
+      if (preRemaining === 0 && duringRemaining === 0 && postRemaining === 0) {
+        copyBtn.disabled = false;
+        if (!copyBtn.classList.contains("copied")) {
+          copyBtn.textContent = "복사";
+        }
+      } else {
+        copyBtn.disabled = true;
+        copyBtn.classList.remove("copied");
+        copyBtn.textContent = `남은 점검: 작업 전 ${preRemaining}개, 초품 ${duringRemaining}개, 작업 후 ${postRemaining}개`;
       }
     }
 
@@ -1507,7 +2228,6 @@
       const worker = document.getElementById("workerNameInput").value.trim();
       const remark = document.getElementById("remarkInput").value.trim() || "특이사항 없음";
       const dm = getValidDiameter();
-      const range = MATERIAL_DATA[currentMat][currentTool];
       const toolLabel = currentTool === "carbide" ? "초경" : "HSS";
 
       let vc = 0;
@@ -1521,16 +2241,24 @@
       }
 
       const preDone = PRE_CHECKS.filter(i => preState[i.id]).length;
+      const duringDoneCount = DURING_CHECKS.filter(i => duringState[i.id]).length;
       const postDone = POST_CHECKS.filter(i => postState[i.id]).length;
       const workerPrefix = worker ? ` (${worker})` : "";
+      const cutLabel = currentCutType === "rough" ? "황삭" : "정삭";
 
       const report =
-        `[${dateStr}${workerPrefix}] / 장비: CNC 선반 / ${MATERIAL_DATA[currentMat].name} / ${toolLabel} / Ø${dm}mm / ${vc}m/min·${rpm.toLocaleString()}rpm / 작업 전 점검 ${preDone}/${PRE_CHECKS.length} / 작업 후 점검 ${postDone}/${POST_CHECKS.length} / ${remark}`;
+        `[${dateStr}${workerPrefix}] / 장비: CNC 선반 / ${MATERIAL_DATA[currentMat].name} / ${toolLabel}(${cutLabel}) / Ø${dm}mm / ${vc}m/min·${rpm.toLocaleString()}rpm / 작업 전 점검 ${preDone}/${PRE_CHECKS.length} / 초품 확인 ${duringDoneCount}/${DURING_CHECKS.length} / 작업 후 점검 ${postDone}/${POST_CHECKS.length} / ${remark}`;
 
       document.getElementById("reportPreview").value = report;
+      saveState();
     }
 
     function copyReport() {
+      const preRemaining = PRE_CHECKS.length - PRE_CHECKS.filter(i => preState[i.id]).length;
+      const duringRemaining = DURING_CHECKS.length - DURING_CHECKS.filter(i => duringState[i.id]).length;
+      const postRemaining = POST_CHECKS.length - POST_CHECKS.filter(i => postState[i.id]).length;
+      if (preRemaining > 0 || duringRemaining > 0 || postRemaining > 0) return;
+
       updateReportText();
       const textarea = document.getElementById("reportPreview");
       textarea.select();
@@ -1551,8 +2279,8 @@
       btn.textContent = "복사 완료";
       btn.classList.add("copied");
       setTimeout(() => {
-        btn.textContent = "복사";
         btn.classList.remove("copied");
+        updateCopyButtonState();
       }, 2500);
     }
 
